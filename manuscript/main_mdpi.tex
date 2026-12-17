@@ -1,0 +1,1029 @@
+%  LaTeX support: latex@mdpi.com
+%=================================================================
+\documentclass[mathematics,article,submit,pdftex,moreauthors]{Definitions/mdpi}
+
+%=================================================================
+% MDPI internal commands - do not modify
+\firstpage{1}
+\makeatletter
+\setcounter{page}{\@firstpage}
+\makeatother
+\pubvolume{1}
+\issuenum{1}
+\articlenumber{0}
+\pubyear{2026}
+\copyrightyear{2026}
+%\externaleditor{Academic Editor: Firstname Lastname}
+\datereceived{ }
+\daterevised{ } % Comment out if no revised date
+\dateaccepted{ }
+\datepublished{ }
+\hreflink{https://doi.org/}
+
+%=================================================================
+% Add packages and commands here.
+\usepackage{mathtools}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\MAD}{\operatorname{MAD}}
+\newcommand{\SD}{\operatorname{SD}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\SN}{\operatorname{SN}}
+\newcommand{\LSN}{\operatorname{LSN}}
+\newcommand{\ST}{\operatorname{ST}}
+% Task notes for the student; set \showtodostrue -> \showtodosfalse to hide them all.
+\newif\ifshowtodos \showtodostrue
+\newcommand{\todo}[1]{\ifshowtodos{\color{red}[\textbf{Note:} #1]}\fi}
+
+
+\definecolor{RevisionMagenta}{RGB}{255, 0, 255}
+\newcommand{\XRev}[1]{\texorpdfstring{{\color{RevisionMagenta}#1}}{#1}}
+
+\definecolor{RevisionBlue}{RGB}{0,0,139}
+\newcommand{\YRev}[1]{\texorpdfstring{{\color{RevisionBlue}#1}}{#1}}
+
+\definecolor{RevisionGreen}{RGB}{0,100,0}
+\newcommand{\ZRev}[1]{\texorpdfstring{{\color{RevisionGreen}#1}}{#1}}
+
+\definecolor{RevisionYellow}{RGB}{184,134,11} % dark yellow; pure yellow is unreadable on white
+\newcommand{\WRev}[1]{\texorpdfstring{{\color{RevisionYellow}#1}}{#1}}
+
+% Revision colours: \WRev = Editor (dark yellow), \XRev = Reviewer 1 (magenta),
+% \YRev = Reviewer 2 (blue), \ZRev = Reviewer 3 (green).
+
+%=================================================================
+% Full title of the paper (Capitalized)
+\Title{\WRev{Mean Absolute Deviation of the Log-Skew-Normal Distribution: Portfolios and Robust Estimation}}
+
+% MDPI internal command: Title for citation in the left column
+\TitleCitation{Mean Absolute Deviation of the Log-Skew-Normal Distribution: Portfolios and Robust Estimation}
+
+% Author Orchid ID: enter ID or remove command
+\newcommand{\orcidauthorA}{0009-0005-9517-3020} % Triparna Kundu
+\newcommand{\orcidauthorB}{0000-0002-3836-1851} % Eugene Pinsky
+
+% Authors, for the paper (add full first names)
+\Author{Triparna Kundu\orcidA{} and
+Eugene Pinsky*\orcidB{}}
+
+% MDPI internal command: Authors, for metadata in PDF
+\AuthorNames{Triparna Kundu and Eugene Pinsky}
+
+% MDPI internal command: Authors, for citation in the left column
+\AuthorCitation{Kundu, T.; Pinsky, E.}
+
+% Affiliations / Addresses (Add [1] after \address if there is only one affiliation.)
+\address[1]{%
+Department of Computer Science, Metropolitan College, Boston University, 1010 Commonwealth Avenue, Boston, MA 02215, USA; triparna@bu.edu (T.K.); epinsky@bu.edu (E.P.)}
+
+% Contact information of the corresponding author
+\corres{Correspondence: epinsky@bu.edu}
+
+% Abstract (Do not insert blank lines, i.e. \\)
+\abstract{\WRev{We derive the mean absolute deviation (MAD) of the log-skew-normal distribution, the model in which log-returns are skew-normal, about its mean and about an arbitrary point, in closed form through Owen's T-function. For the skew-normal distribution, the ratio of the MAD to the standard deviation (SD) lies in a narrow band for every value of the shape parameter. For the log-skew-normal distribution the band widens with volatility. We give its first-order term for small volatility, prove a distribution-free upper bound in terms of the probabilities of lying above and below the mean, and show that both edges of the band tend to zero as the log-volatility grows without bound. Nevertheless, the risk gap between MAD-optimal and variance-optimal portfolios is of second order in the variation of the ratio across portfolios; we prove this under a quadratic-growth condition that holds whenever the covariance matrix of returns is positive definite. For nine U.S. sector exchange-traded funds, the two optimal portfolios differ in risk by less than 0.03 percent under a fitted multivariate model at the observed volatilities, and by less than 0.2 percent at four times the quarterly volatility. Out of sample, the two strategies differ in realized risk by amounts that are statistically indistinguishable from zero. Finally, we adapt estimation from MADs about the quartiles to this family, fitting the model on the scale of gross returns, on which large losses have bounded influence. We derive the asymptotic covariance of the estimators, show that winsorizing raises their efficiency for the shape from about 10 to about 35 percent of maximum likelihood, and show that the shape is identified much more reliably through its bounded transform than through the shape parameter itself.}}
+
+% Keywords
+\keyword{log-skew-normal distribution; mean absolute deviation; MAD/SD ratio; portfolio selection; Konno--Yamazaki model; robust estimation; Owen's $T$-function; skewness}
+
+\MSC{62E15; 62F35; 62P05; 91G10}
+\JEL{C46; G11}
+
+%=================================================================
+\begin{document}
+%=================================================================
+
+\section{Introduction}
+
+The mean absolute deviation (MAD) is an $L^1$ alternative to the standard deviation (SD) with a long history in portfolio selection \citep{konno1991}. This paper continues a line of work on its closed forms and their relation to the SD \citep{pinsky2025,pinsky2026math}. \WRev{For the skew-normal distribution, the ratio $\MAD/\SD$ lies in the narrow band $[0.79250,0.80063]$ for every shape (Corollary~\ref{cor:sn} below). Since skew-normal returns are closed under portfolio formation \citep{azzalini2014}, MAD- and variance-optimal portfolios \citep{markowitz1952,konno1991} then differ in risk by at most about $1\%$ (Corollary~\ref{cor:local} below).} This is consistent with the finding that the two kinds of portfolio are nearly indistinguishable for U.S.\ sector funds \citep{shah2026}.
+
+The log-normal model, in which prices follow geometric Brownian motion and log-returns are normal, is the default model of asset prices in much of finance. It has a well-known structural limitation. If the log-return $Y$ over a period is normal with standard deviation $s$, the simple return $e^Y-1$ is positively skewed, with skewness
+\begin{equation}\label{eq:lnskew}
+\gamma_1\big(e^Y-1\big)=\big(e^{s^2}+2\big)\sqrt{e^{s^2}-1},
+\end{equation}
+which depends on the volatility alone. At the volatilities typical of equity funds, \eqref{eq:lnskew} is about $0.04$ for daily, $0.16$ for monthly and $0.57$ for annual returns. Observed equity returns, in contrast, are usually negatively skewed \citep{kraus1976,harvey2000,cont2001}. The log-normal model therefore gets not only the size but also the sign of the skewness wrong. For risk management this matters in the tail that counts: a model with the wrong sign of skewness puts too little probability on large losses.
+
+A natural remedy is to let the log-return follow the skew-normal distribution of \citet{azzalini1985}. The price is then log-skew-normal \citep{azzalini2003income,marchenko2010}. The family has a shape parameter $\alpha$ that controls skewness separately from volatility, allows either sign, and contains the log-normal model at $\alpha=0$. Unlike heavier-tailed alternatives such as the log-skew-$t$, it keeps all moments of the price finite, so mean absolute deviations, variances and expected shortfalls are all well defined.
+
+Here we place the skew-normal assumption on log-returns and ask four questions. What is the MAD of log-skew-normal returns, about the mean and about other points? Does the ratio $\MAD/\SD$ remain confined to a narrow band? If not, do MAD- and variance-optimal portfolios diverge? And can the model be fitted robustly from MADs, on the scale of returns on which MAD-based risk is measured?
+
+Our contributions are as follows.
+\begin{enumerate}
+\item \emph{Closed forms.} We derive the MAD of the log-skew-normal distribution about its mean (Theorem~\ref{thm:mad}) and about an arbitrary point (Theorem~\ref{thm:madgen}), and hence about the median and the quartiles (Corollary~\ref{cor:quantiles}), through the standard normal distribution function and Owen's $T$-function. \XRev{The skew-normal MAD and its narrow $\MAD/\SD$ band follow as a limiting case (Corollary~\ref{cor:sn}). The double-precision implementation is checked against $30$-digit arithmetic over a broad parameter grid (Appendix~\ref{app:verify}).}
+\item \emph{The ratio $\MAD/\SD$.} Its range over shapes widens with volatility, to $3.4\%$ at a log-volatility of $0.1$ and $6.1\%$ at $0.2$. We give its first-order term for small volatility (Proposition~\ref{prop:limit}), prove a general bound and show that both edges of the band tend to zero for large volatility (Proposition~\ref{prop:band}). \YRev{Table~\ref{tab:status} separates the results that are proved from those that are established numerically.}
+\item \emph{MAD versus variance.} We prove that the risk gap between MAD- and variance-optimal portfolios is of second order in the variation of $\MAD/\SD$ across portfolios (Proposition~\ref{prop:gap}). \YRev{The curvature condition that the result requires holds on the whole set of long-only portfolios, with an explicit constant, whenever the covariance matrix is positive definite (Lemma~\ref{lem:qg}).} For the sector ETFs under a fitted multivariate log-skew-normal model, the two optima differ in risk by less than \ZRev{$0.03\%$} at observed volatilities and by less than $0.2\%$ even at four times the quarterly volatility (Section~\ref{sec:portfolio}). \XRev{A rolling out-of-sample comparison confirms that the choice of criterion has no detectable effect on realized risk (Section~\ref{sec:oos}).}
+\item \emph{Robust fitting.} We adapt quartile-MAD estimation to the log-skew-normal, fitting the model to the MADs of gross returns about the quartiles. The location is eliminated through the median, and large losses have bounded influence on the fit. We derive the asymptotic covariance and add a winsorized version, which is three to five times as efficient for the shape (Section~\ref{sec:qmad}), and apply both to the sector ETFs (Section~\ref{sec:qmadfits}). \YRev{We show that the shape is identified much better in the bounded parametrization $\delta=\alpha/\sqrt{1+\alpha^2}$, in which estimates at the edge of the parameter space are legitimate limiting members of the family (Section~\ref{sec:ident}).}
+\end{enumerate}
+
+The practical message is that a wide band of $\MAD/\SD$ does not imply different portfolios: the choice between MAD and variance as the risk criterion matters little, even under skewed log-returns.
+
+\ZRev{The paper is organized as follows. Section~\ref{sec:prelim} collects the definitions, the notation and the moments. Section~\ref{sec:mad} derives the MAD. Section~\ref{sec:ratio} studies the ratio $\MAD/\SD$ and proves the second-order gap result. Section~\ref{sec:qmad} develops estimation from MADs about the quartiles. Section~\ref{sec:empirical} applies the estimators to U.S.\ sector ETFs, and Section~\ref{sec:portfolio} compares MAD- and variance-optimal portfolios of these funds, under the fitted model and out of sample. Section~\ref{sec:discussion} discusses limitations, and Section~\ref{sec:conclusions} concludes. Appendix~\ref{app:funds} collects additional estimation results, and Appendix~\ref{app:verify} documents the numerical verification and the software.} The rest of this section reviews related work.
+
+\subsection{Related Literature}\label{sec:lit}
+
+\emph{Mean absolute deviation.} The MAD portfolio model of \citet{konno1991} replaces the variance by the MAD and leads to a linear program. \XRev{\citet{simaan1997} compared the estimation risk of the MAD and mean--variance models and found it larger for the MAD model, particularly in small samples.} Closed forms for the MAD, and its relation to the standard deviation, have been developed for skew-symmetric and heavy-tailed families in \citet{pinsky2025,pinsky2026math}. Empirically, MAD- and variance-based portfolios of sector funds differ little \citep{shah2026}.
+
+\emph{Log-skew-normal models.} The log-skew-normal and log-skew-$t$ distributions were proposed by \citet{azzalini2003income} as models for family income, and their multivariate versions were applied to precipitation data by \citet{marchenko2010}. Skew-normal and skew-$t$ models have also been fitted to insurance claims \citep{eling2012}. In finance, sums of log-skew-normal variables, as they arise in portfolios and annuities, have been approximated through convex-order bounds \citep{rochvaldez2011}, because the family is not closed under addition. The moment generating function of the skew-normal \citep{azzalini1985,azzalini2014} gives all moments of the log-skew-normal. As for the log-normal, these moments do not determine the distribution \citep{linstoyanov2009}.
+
+\emph{Estimation of skew-normal models.} Maximum likelihood estimation of the skew-normal shape is difficult: the Fisher information is singular at $\alpha=0$ and the estimate can diverge in finite samples \citep{azzalini1985,azzalini2014}. The centred parametrization \citep{arellano2008} removes the singularity, \XRev{and penalized likelihood \citep{azzalini2013mple} prevents divergent estimates.} \XRev{Quantile-based alternatives to likelihood include L-moments \citep{hosking1990}.} Estimation by matching MADs about the quartiles was introduced for the Pareto and extreme-value families in \citet{pinsky2026math} and developed for the skew-normal, applied to log-returns, with its asymptotic theory and a winsorized version, in \citet{pinsky2026qmad}. Here we extend it to the log-skew-normal. \XRev{Section~\ref{sec:prior} explains what is new relative to these works.} We write Q-MAD for this estimator and WQ-MAD for its winsorized version.
+
+\subsection{\XRev{Relation to Earlier Results}}\label{sec:prior}
+
+\XRev{Table~\ref{tab:prior} lists, for the normal, log-normal, skew-normal and log-skew-normal families, which results were available before this paper and which are new. Three points deserve comment.}
+
+\XRev{\emph{Closed forms.} The partial expectation in Lemma~\ref{lem:partial} is, up to a constant, the moment generating function of a truncated skew-normal variable. Moments of truncated skew-normal distributions have been studied, for example by \citet{flecher2010}, so this lemma follows from known techniques. The log-normal MAD about the mean is classical \citep{johnson1994}, and for the skew-normal, the MAD about the mean follows from a truncated first moment (Corollary~\ref{cor:sn}). We have not found in the literature the MAD of the log-skew-normal distribution, about its mean or about any other point. It does not follow from the skew-normal case, because the exponential map does not commute with absolute deviations: the MAD of $X=e^Y$ involves the exponentially tilted partial moment of Lemma~\ref{lem:partial}, not the first partial moment of $Y$. As a consequence, the ratio $\MAD/\SD$ depends on the volatility, whereas for the normal and skew-normal it depends on the shape alone.}
+
+\XRev{\emph{Portfolio implications.} For elliptical returns, $\MAD(w)/\SD(w)$ is the same for every portfolio $w$, so the two optimal portfolios coincide. For skew-normal returns, the ratio stays within the narrow band of Corollary~\ref{cor:sn}. For log-skew-normal returns, neither argument applies: portfolio returns are not log-skew-normal, and the band is wide. Proposition~\ref{prop:gap}, Lemma~\ref{lem:qg} and Corollary~\ref{cor:local} are new; they give quantitative bounds that apply to any return distribution with finite variance.}
+
+\XRev{\emph{Quartile-MAD estimation.} The method of matching MADs about the quartiles was introduced in \citet{pinsky2026math} for families with a closed-form quantile function, and developed for the skew-normal in \citet{pinsky2026qmad}, where it is applied to the log-returns. The present estimator differs in four respects. (i) It is applied to gross returns, on the scale on which a MAD-optimal portfolio measures risk; the estimating equations therefore require the new closed forms of Theorem~\ref{thm:madgen}, and the location must be eliminated through the median rather than by translation. (ii) Because the volatility $\omega$ affects both spread and skewness of gross returns, identification has to be established afresh; we find that the shape is identified much better in the bounded parametrization $\delta$ (Section~\ref{sec:ident}). (iii) The influence functions, the asymptotic covariance and the efficiency relative to maximum likelihood are derived for this family; the robustness is directional, with bounded influence only for large losses (Section~\ref{sec:qmadasym}). (iv) The estimators are applied to sector ETFs, with block-bootstrap intervals and boundary diagnostics (Section~\ref{sec:qmadfits}).}
+
+\begin{table}[H]
+\caption{\XRev{Results available before this paper and results derived here. MAD about the mean, about an arbitrary point $b$, the range of $\MAD/\SD$ over the shape, the risk gap between MAD- and variance-optimal portfolios, and estimation from MADs about the quartiles.}\label{tab:prior}}
+\begin{adjustwidth}{-\extralength}{0cm}
+\centering
+\footnotesize
+\XRev{\begin{tabular}{>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{2.8cm}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}p{4.2cm}}
+\toprule
+ & Normal & Log-normal & Skew-normal & Log-skew-normal \\
+\midrule
+MAD about the mean & classical, $\sqrt{2/\pi}\,\sigma$ & classical \citep{johnson1994}; Corollary~\ref{cor:ln} & Corollary~\ref{cor:sn} & \textbf{new}: Theorem~\ref{thm:mad}\\
+MAD about $b$ & classical & follows from Theorem~\ref{thm:madgen} & follows from Lemma~\ref{lem:madid} & \textbf{new}: Theorem~\ref{thm:madgen}, Corollary~\ref{cor:quantiles}\\
+Range of $\MAD/\SD$ & constant $0.79788$ & decreasing in $\omega$ & $[0.79250,0.80063]$, Corollary~\ref{cor:sn} & \textbf{new}: widening band, Propositions~\ref{prop:limit} and~\ref{prop:band}\\
+MAD vs.\ variance portfolios & identical (elliptical) & no closed result & within about $1\%$, Corollary~\ref{cor:local} & \textbf{new}: second-order bound, Proposition~\ref{prop:gap}, Lemma~\ref{lem:qg}\\
+Quartile-MAD estimation & --- & --- & on log-returns \citep{pinsky2026qmad} & \textbf{new}: on gross returns, Section~\ref{sec:qmad}\\
+\bottomrule
+\end{tabular}}
+\end{adjustwidth}
+\end{table}
+
+%=================================================================
+\section{Preliminaries}\label{sec:prelim}
+
+Let $\phi$ and $\Phi$ denote the standard normal density and distribution function, and let
+\begin{equation}\label{eq:owenT}
+T(h,a)=\frac{1}{2\pi}\int_0^a\frac{e^{-\frac12h^2(1+x^2)}}{1+x^2}\dd x
+\end{equation}
+be Owen's $T$-function \citep{owen1956,patefield2000}. We write $\Phi_2(h,k;\rho)$ for the standard bivariate normal distribution function with correlation $\rho$, \WRev{and $\Prob$ for probability.}
+
+A random variable $Z$ has the standard skew-normal distribution $\SN(\alpha)$ if its density is $2\phi(z)\Phi(\alpha z)$, $z\in\mathbb{R}$ \citep{azzalini1985,azzalini2014}. Put $\delta=\alpha/\sqrt{1+\alpha^2}\in(-1,1)$. Then
+\begin{equation}\label{eq:sn}
+F_Z(z)=\Phi(z)-2T(z,\alpha),\qquad \E e^{tZ}=2e^{t^2/2}\,\Phi(\delta t),\qquad \E Z=\sqrt{2/\pi}\,\delta .
+\end{equation}
+Equivalently, $Z\overset{d}{=}\delta|U_0|+\sqrt{1-\delta^2}\,U_1$ with $U_0,U_1$ independent standard normal.
+
+\begin{Definition}
+A positive random variable $X$ is \emph{log-skew-normal}, $X\sim\LSN(\xi,\omega,\alpha)$, if $\log X=\xi+\omega Z$ with $Z\sim\SN(\alpha)$, $\xi\in\mathbb{R}$ and $\omega>0$.
+\end{Definition}
+
+For an asset with price $P_t$, the model states that the log-return $Y=\log(P_{t+1}/P_t)$ is $\xi+\omega Z$ and the gross return is $X=e^Y$. The case $\alpha=0$ is the log-normal model. By~\eqref{eq:sn}, all moments of $X$ are finite and
+\begin{equation}\label{eq:moments}
+\begin{gathered}
+\E X^t=2\,e^{t\xi+t^2\omega^2/2}\,\Phi(\delta\omega t),\\
+\mu:=\E X=2e^{\xi+\omega^2/2}\Phi(\delta\omega),\qquad
+\sigma^2:=\operatorname{Var}X=2e^{2\xi+2\omega^2}\Phi(2\delta\omega)-\mu^2 .
+\end{gathered}
+\end{equation}
+As for the log-normal, the moments do not determine the distribution \citep{linstoyanov2009}. Since $X/e^{\xi}$ does not depend on $\xi$, any ratio of two dispersion measures, such as $\MAD/\SD$, depends on $(\omega,\alpha)$ only.
+
+\ZRev{\emph{Notation.} Table~\ref{tab:notation} collects the notation. We distinguish the gross return $X$, the simple return $R=X-1$ and the log-return $Y=\log X$. For a random variable $W$ with finite mean we write
+\begin{equation}\label{eq:madnotation}
+\MAD(W)=\E|W-\E W|,\qquad \MAD_b(W)=\E|W-b|,
+\end{equation}
+for the mean absolute deviation about the mean and about a given point $b$. Since $R=X-1$, $\MAD(R)=\MAD(X)$ and $\MAD_{b-1}(R)=\MAD_b(X)$, so every MAD of gross returns in this paper is also a MAD of simple returns. In the multivariate model of Section~\ref{sec:portfolio}, $\bar\Omega$ is the scale (correlation) matrix of the standardized skew-normal vector $Z$, $\Sigma_Y$ the covariance matrix of log-returns, and $\Sigma$ the covariance matrix of gross (equivalently, simple) returns.}
+
+\begin{table}[H]
+\caption{\ZRev{Notation.}\label{tab:notation}}
+\centering
+\footnotesize
+\ZRev{\begin{tabular}{ll}
+\toprule
+Symbol & Meaning\\
+\midrule
+$Y=\log X=\xi+\omega Z$ & log-return; $Z\sim\SN(\alpha)$\\
+$X=e^Y$, $R=X-1$ & gross return, simple return\\
+$\xi,\ \omega,\ \alpha$ & location, log-volatility and shape of $\LSN(\xi,\omega,\alpha)$\\
+$\delta=\alpha/\sqrt{1+\alpha^2}$ & bounded shape parameter, $\delta\in[-1,1]$\\
+$\mu,\ \sigma$ & mean and standard deviation of $X$\\
+$\MAD(W)$, $\MAD_b(W)$ & $\E|W-\E W|$ and $\E|W-b|$\\
+$r=\MAD/\SD$ & ratio for a distribution, $r(\omega,\alpha)$, or a portfolio, $r(w)$\\
+$q_p$, $z_p(\alpha)$ & $p$-quantiles of $X$ and of $\SN(\alpha)$\\
+$\bar\Omega$ & scale (correlation) matrix of the skew-normal vector $Z$\\
+$\Sigma_Y$, $\Sigma$ & covariance matrices of log-returns and of gross returns\\
+$w_V$, $w_M$ & minimum-variance and minimum-MAD portfolios\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+%=================================================================
+\section{Closed-Form Mean Absolute Deviation}\label{sec:mad}
+
+\begin{Lemma}\label{lem:partial}
+Let $Z\sim\SN(\alpha)$ with $\delta=\alpha/\sqrt{1+\alpha^2}$. For all real $t$ and $c$,
+\begin{equation}\label{eq:partial}
+\E\big[e^{tZ}\mathbf 1\{Z>c\}\big]=2e^{t^2/2}\,\Phi_2\big(t-c,\;\delta t;\;\delta\big).
+\end{equation}
+\end{Lemma}
+
+\begin{proof}
+Since $e^{tz}\phi(z)=e^{t^2/2}\phi(z-t)$, the substitution $u=z-t$ gives
+\[
+\E\big[e^{tZ}\mathbf 1\{Z>c\}\big]=2e^{t^2/2}\int_{c-t}^{\infty}\phi(u)\,\Phi(\alpha u+\alpha t)\dd u
+=2e^{t^2/2}\,\Prob\big(U>c-t,\;V\le\alpha U+\alpha t\big),
+\]
+where $U,V$ are independent standard normal. Put
+\WRev{\[
+W=\frac{V-\alpha U}{\sqrt{1+\alpha^2}}.
+\]}%
+Then $W$ is standard normal, $\operatorname{Corr}(-U,W)=\delta$, and the event equals $\{-U<t-c,\ W\le\delta t\}$. Its probability is $\Phi_2(t-c,\delta t;\delta)$.
+\end{proof}
+
+At $c=-\infty$, \eqref{eq:partial} reduces to the moment generating function in~\eqref{eq:sn}.
+
+\begin{Theorem}\label{thm:mad}
+Let $X\sim\LSN(\xi,\omega,\alpha)$ with mean $\mu$ given by~\eqref{eq:moments}, and put
+\[
+c^*=\frac{\log\mu-\xi}{\omega}=\frac{\omega}{2}+\frac{\log\!\big(2\Phi(\delta\omega)\big)}{\omega}.
+\]
+Then the mean absolute deviation of $X$ about its mean is
+\begin{equation}\label{eq:mad}
+\MAD(X)=2\Big\{2e^{\xi+\omega^2/2}\,\Phi_2\big(\omega-c^*,\;\delta\omega;\;\delta\big)-\mu\big[1-\Phi(c^*)+2T(c^*,\alpha)\big]\Big\}.
+\end{equation}
+\end{Theorem}
+
+\begin{proof}
+Since $\E(X-\mu)=0$,
+\WRev{\[
+\MAD(X)=\E|X-\mu|=2\,\E(X-\mu)^+=2\big\{\E[X\mathbf 1\{X>\mu\}]-\mu\,\Prob(X>\mu)\big\}.
+\]}%
+Now $X>\mu$ if and only if $Z>c^*$. Lemma~\ref{lem:partial} with $t=\omega$ gives
+\WRev{\[
+\E[X\mathbf 1\{X>\mu\}]=e^{\xi}\,\E[e^{\omega Z}\mathbf 1\{Z>c^*\}]=2e^{\xi+\omega^2/2}\,\Phi_2(\omega-c^*,\delta\omega;\delta),
+\]}%
+and $\Prob(Z>c^*)=1-\Phi(c^*)+2T(c^*,\alpha)$ by~\eqref{eq:sn}.
+\end{proof}
+
+\begin{Corollary}[Log-normal case]\label{cor:ln}
+For $\alpha=0$, \eqref{eq:mad} reduces to $\MAD(X)=2\mu\big[2\Phi(\omega/2)-1\big]$ with $\mu=e^{\xi+\omega^2/2}$.
+\end{Corollary}
+
+\begin{proof}
+For $\alpha=0$ we have $\delta=0$, $T(\cdot,0)=0$, $c^*=\omega/2$ and $\Phi_2(h,0;0)=\Phi(h)/2$. Hence
+\WRev{\[
+\MAD(X)=2\big\{e^{\xi+\omega^2/2}\Phi(\omega/2)-\mu\,\Phi(-\omega/2)\big\}=2\mu\big[2\Phi(\omega/2)-1\big].
+\]}%
+\end{proof}
+
+\begin{Corollary}[\WRev{Skew-normal limit}]\label{cor:sn}
+\WRev{Let $Z\sim\SN(\alpha)$ with $m=\E Z=\sqrt{2/\pi}\,\delta$. Then
+\begin{equation}\label{eq:snmad}
+\MAD(Z)=2\Big\{2\phi(m)\Phi(\alpha m)+\sqrt{2/\pi}\,\delta\big[1-\Phi\big(m\sqrt{1+\alpha^2}\big)\big]-m\big[1-\Phi(m)+2T(m,\alpha)\big]\Big\},
+\end{equation}
+and $r_0(\alpha)=\MAD(Z)/\sqrt{1-m^2}$ satisfies $0.79250<r_0(\alpha)<0.80063$ for all $\alpha$, with the minimum $0.79251$ attained at $\alpha^\ast=2.352$ and the supremum approached as $\alpha\to\pm\infty$. Moreover $r(\omega,\alpha)\to r_0(\alpha)$ as $\omega\to0$.}
+\end{Corollary}
+
+\begin{proof}
+\WRev{Integration by parts, with $\tfrac{\mathrm d}{\mathrm dz}\phi(z)=-z\phi(z)$ and $\phi(z)\phi(\alpha z)=e^{-(1+\alpha^2)z^2/2}/(2\pi)$, gives
+\[
+\E[Z\mathbf 1\{Z>c\}]=2\phi(c)\Phi(\alpha c)+\sqrt{2/\pi}\,\delta\big[1-\Phi\big(c\sqrt{1+\alpha^2}\big)\big].
+\]
+Insert $c=m$ into $\MAD(Z)=2\{\E[Z\mathbf 1\{Z>m\}]-m\,\Prob(Z>m)\}$ and use~\eqref{eq:sn}. The band is obtained by evaluating~\eqref{eq:snmad} on $801$ shapes with $|\alpha|\le1000$ and minimizing it numerically; the formula agrees with adaptive quadrature to a relative error of $4\cdot10^{-15}$. The limit $\omega\to0$ is Proposition~\ref{prop:limit} below.}
+\end{proof}
+
+\begin{Remark}[Form in $\Phi$ and $T$ only]\label{rem:owen}
+The bivariate normal distribution function in~\eqref{eq:mad} can itself be written in terms of Owen's $T$-function \citep{owen1956}, so the MAD is a closed-form expression in $\Phi$ and $T$ alone. For $|\rho|<1$ and $(h,k)\ne(0,0)$,
+\begin{gather*}
+\Phi_2(h,k;\rho)=\tfrac12\big[\Phi(h)+\Phi(k)\big]-T(h,a_h)-T(k,a_k)-\beta,\\
+a_h=\frac{k-\rho h}{h\sqrt{1-\rho^2}},\quad a_k=\frac{h-\rho k}{k\sqrt{1-\rho^2}},
+\end{gather*}
+where $\beta=0$ if $hk>0$, or if $hk=0$ and $h+k\ge0$, and $\beta=\tfrac12$ otherwise. When $h=0$ the term $T(h,a_h)$ is replaced by its limit $\tfrac14\operatorname{sgn}(k)$, and when $k=0$ the term $T(k,a_k)$ is replaced by $\tfrac14\operatorname{sgn}(h)$. At the origin, $\Phi_2(0,0;\rho)=\tfrac14+\arcsin(\rho)/(2\pi)$. In~\eqref{eq:mad}, $h=\omega-c^*$ and $k=\delta\omega$, so the case $k=0$ is exactly the log-normal case $\alpha=0$, and $h=0$ occurs when $c^*=\omega$. The two limiting cases $\rho=\pm1$, needed for $\alpha\to\pm\infty$, are $\Phi_2(h,k;1)=\Phi(\min(h,k))$ and $\Phi_2(h,k;-1)=\max\{0,\Phi(h)+\Phi(k)-1\}$. We checked this form against numerical integration of the bivariate normal density at $4000$ random points, $15\%$ of them with $h=0$ and $15\%$ with $k=0$; the largest absolute error was $2\cdot10^{-16}$ (\texttt{code/theory\_checks.py}).
+\end{Remark}
+
+Formula~\eqref{eq:mad} was checked against adaptive quadrature for $162$ parameter combinations ($\xi\in\{-0.5,0,0.3\}$, $\omega\in\{0.01,0.05,0.2,0.5,1,1.5\}$, $\alpha\in\{0,\pm0.3,\pm1,\pm5,\pm20\}$), with a largest relative error of $1.4\cdot10^{-13}$, and by Monte Carlo simulation. \XRev{Appendix~\ref{app:verify} extends the check to $121$ combinations with $\omega$ from $10^{-4}$ to $10$ and $|\alpha|$ up to $1000$, against $30$-digit arithmetic.}
+
+\subsection{Deviations about an Arbitrary Point}\label{sec:madany}
+
+The MAD about the mean is one member of a family. For estimation (Section~\ref{sec:qmad}) we also need the MAD about the median and the quartiles, and for risk measurement the one-sided deviations below a threshold. All of them follow from Lemma~\ref{lem:partial} and one elementary identity.
+
+\begin{Lemma}\label{lem:madid}
+Let $W$ have finite mean $\mu$ and distribution function $F_W$. For every real $b$,
+\[
+\ZRev{\MAD_b(W)}=\E|W-b|=b\,\big(2F_W(b)-1\big)-\mu+2\,\E\big[W\mathbf 1\{W>b\}\big].
+\]
+The function $b\mapsto\E|W-b|$ is convex, with derivative $2F_W(b)-1$ at every continuity point of $F_W$.
+\end{Lemma}
+
+\begin{proof}
+Write $|W-b|=-(W-b)+2(W-b)\mathbf 1\{W>b\}$ and take expectations. The derivative follows from $\E|W-b|=\int_{-\infty}^bF_W\dd x+\int_b^\infty(1-F_W)\dd x$ \citep{pinsky2025}.
+\end{proof}
+
+\begin{Theorem}\label{thm:madgen}
+Let $X\sim\LSN(\xi,\omega,\alpha)$ with mean $\mu$, let $b>0$ and put $c=(\log b-\xi)/\omega$. Then
+\begin{equation}\label{eq:madgen}
+\ZRev{\MAD_b(X)}=b\,\big[2\Phi(c)-4T(c,\alpha)-1\big]-\mu+4e^{\xi+\omega^2/2}\,\Phi_2\big(\omega-c,\;\delta\omega;\;\delta\big).
+\end{equation}
+\end{Theorem}
+
+\begin{proof}
+Since $\{X>b\}=\{Z>c\}$, Lemma~\ref{lem:partial} with $t=\omega$ gives $\E[X\mathbf 1\{X>b\}]=2e^{\xi+\omega^2/2}\Phi_2(\omega-c,\delta\omega;\delta)$. Insert this and $F_X(b)=F_Z(c)=\Phi(c)-2T(c,\alpha)$ into Lemma~\ref{lem:madid}.
+\end{proof}
+
+For $b=\mu$, Theorem~\ref{thm:madgen} reduces to Theorem~\ref{thm:mad}. Let $z_p(\alpha)=F_Z^{-1}(p)$ denote the quantiles of $\SN(\alpha)$. They have no closed form but are easily computed by one-dimensional root finding. The quantiles of $X$ are $q_p=e^{\xi+\omega z_p(\alpha)}$.
+
+\begin{Corollary}\label{cor:quantiles}
+Let $X\sim\LSN(\xi,\omega,\alpha)$ with mean $\mu$.
+\begin{enumerate}
+\item[(a)] \emph{MAD about a quantile.} For $0<p<1$,
+\[
+\ZRev{\MAD_{q_p}(X)}=(2p-1)\,q_p-\mu+4e^{\xi+\omega^2/2}\,\Phi_2\big(\omega-z_p(\alpha),\;\delta\omega;\;\delta\big).
+\]
+\item[(b)] \emph{MAD about the median.} With $p=\tfrac12$, the first term vanishes:
+\[
+\ZRev{\MAD_{q_{1/2}}(X)}=4e^{\xi+\omega^2/2}\,\Phi_2\big(\omega-z_{1/2}(\alpha),\;\delta\omega;\;\delta\big)-\mu .
+\]
+\end{enumerate}
+For $\alpha=0$, (b) gives the log-normal MAD about the median, $\MAD_{e^\xi}(X)=e^{\xi+\omega^2/2}\big[2\Phi(\omega)-1\big]$.
+\end{Corollary}
+
+\begin{proof}
+(a) and (b) are Theorem~\ref{thm:madgen} with $c=z_p(\alpha)$, since $F_Z(z_p)=p$. For $\alpha=0$, $z_{1/2}=0$, $\delta=0$ and $\Phi_2(h,0;0)=\Phi(h)/2$.
+\end{proof}
+
+Since $X$ is a gross return, deviations of $X$ about any point equal deviations of the simple return $X-1$ about the shifted point. The MADs above are therefore also the MADs of simple returns. Theorem~\ref{thm:madgen} was checked against adaptive quadrature, with errors below $10^{-12}$, and it reproduces~\eqref{eq:mad} at $b=\mu$ to machine precision (\texttt{code/qmad\_lsn.py}). Corollary~\ref{cor:quantiles}(b) was checked against quadrature in the same way, with errors below $4\cdot10^{-15}$.
+
+\begin{Remark}[MAD as a downside measure]
+For any integrable $X$, $\E|X-\mu|=2\,\E(\mu-X)^+$, so the MAD equals twice the expected shortfall below the mean. The same partial expectation therefore also gives the lower partial moments and the expected shortfall of the log-skew-normal in closed form. No analogous identity holds for the variance: under skewness, the semivariance below the mean is not half the variance.
+\end{Remark}
+
+%=================================================================
+\section{MAD versus Standard Deviation}\label{sec:ratio}
+
+Let $r(\omega,\alpha)=\MAD(X)/\SD(X)$. For a normal distribution $r=\sqrt{2/\pi}\approx0.79788$; for the skew-normal, $r$ lies in $[0.79250,0.80063]$ for every $\alpha$ \WRev{(Corollary~\ref{cor:sn})}.
+
+\begin{Proposition}\label{prop:limit}
+Let $Z\sim\SN(\alpha)$, with $m=\E Z=\sqrt{2/\pi}\,\delta$, $\sigma_0^2=1-m^2$, $F=F_Z(m)$ and $r_0(\alpha)=\E|Z-m|/\sigma_0$, the ratio $\MAD/\SD$ of $\SN(\alpha)$. For every fixed $\alpha$, as $\omega\to0$,
+\[
+r(\omega,\alpha)=r_0(\alpha)+\omega\,r_1(\alpha)+o(\omega),\qquad
+r_1(\alpha)=\frac{e_2-1+F}{\sigma_0}-r_0(\alpha)\,\frac{\sqrt{2/\pi}\,\delta\,(1-\delta^2/2)}{\sigma_0^2},
+\]
+where
+\WRev{\[
+e_2=\E[Z^2\mathbf 1\{Z>m\}]=1-F+2m\,\phi(m)\Phi(\alpha m)+\frac{\alpha}{\pi(1+\alpha^2)}\,e^{-(1+\alpha^2)m^2/2}.
+\]}%
+Moreover $r_0(-\alpha)=r_0(\alpha)$ and $r_1(-\alpha)=-r_1(\alpha)$.
+\end{Proposition}
+
+\begin{proof}
+The ratio does not depend on $\xi$, so take $\xi=0$ and put $Y_\omega=(X-\mu)/\omega=(e^{\omega Z}-\E e^{\omega Z})/\omega$, which has the same ratio $r$ as $X$. Taylor's theorem with $e^x=1+x+\tfrac12x^2+x^3\rho(x)$, $|\rho(x)|\le e^{|x|}/6$, gives
+\[
+Y_\omega=W_0+\omega W_1+\omega^2R_\omega,\qquad W_0=Z-m,\quad W_1=\tfrac12(Z^2-1),
+\]
+with $\sup_{\omega\le1}\E R_\omega^2<\infty$, because $Z$ has Gaussian tails and so $\E Z^6e^{2|Z|}<\infty$.
+
+\emph{SD.} $\Var Y_\omega=\sigma_0^2+2\omega\Cov(W_0,W_1)+O(\omega^2)$. Here $\Cov(W_0,W_1)=\tfrac12(\E Z^3-m)$, and $\E Z^3=\sqrt{2/\pi}\,\delta(3-\delta^2)$, so $\Cov(W_0,W_1)=\sqrt{2/\pi}\,\delta(1-\delta^2/2)$. Hence $\SD(Y_\omega)=\sigma_0+\omega\Cov(W_0,W_1)/\sigma_0+O(\omega^2)$.
+
+\emph{MAD.} Write $\MAD(Y_\omega)=\E|W_0+\omega W_1|+O(\omega^2)$. The error is bounded by $\omega^2\E|R_\omega|$. Since $W_0$ has no atom, $(|W_0+\omega W_1|-|W_0|)/\omega\to\operatorname{sgn}(W_0)W_1$ almost surely. The difference quotient is bounded by $|W_1|$, which is integrable, so dominated convergence gives
+\WRev{\[
+\E|W_0+\omega W_1|=\E|W_0|+\omega\,\E[\operatorname{sgn}(W_0)W_1]+o(\omega).
+\]}%
+Moreover $\E[\operatorname{sgn}(Z-m)Z^2]=2e_2-1$ and $\E\operatorname{sgn}(Z-m)=1-2F$, so $\E[\operatorname{sgn}(W_0)W_1]=e_2-1+F$.
+
+\emph{Ratio.} Dividing the two expansions gives $r_0+\omega r_1+o(\omega)$ with the stated $r_1$.
+
+\emph{Truncated moment.} The formula for $e_2$ follows from integration by parts, using
+\[
+\tfrac{\dd}{\dd z}[-z\phi(z)]=(z^2-1)\phi(z),\qquad \phi(z)\phi(\alpha z)=e^{-(1+\alpha^2)z^2/2}/(2\pi).
+\]
+
+\emph{Symmetry.} Since $\SN(-\alpha)$ is the law of $-Z$ and $r_0$ is invariant under reflection, $r_0$ is even. Reflecting $Z$ changes the sign of $W_0$ and leaves $W_1$ unchanged, so both terms of $r_1$ change sign.
+\end{proof}
+
+Proposition~\ref{prop:limit} explains the opening of the band in Table~\ref{tab:band}.
+\begin{itemize}
+\item \emph{Upper edge.} As $\alpha\to-\infty$, $Z$ tends to minus a half-normal variable, with $r_0=0.80062$ and $r_1=+0.1108$.
+\item \emph{Lower edge.} At $\omega=0$ the lower edge is attained at $\alpha^\ast=2.352$, with $r_0=0.79251$ (Corollary~\ref{cor:sn}) and $r_1(\alpha^\ast)=-0.0676$. By the envelope theorem, the lower edge has this slope at $\omega=0$.
+\item \emph{Log-normal.} For $\alpha=0$, $r_1=0$, consistent with the expansion $r=\sqrt{2/\pi}\,(1-7\omega^2/24)+O(\omega^4)$ of the log-normal ratio.
+\end{itemize}
+Thus near $\omega=0$ the band widens at a rate of about $0.18\,\omega$, or $22\%$ of $\omega$ in relative terms. The closed form for $r_1$ agrees with finite differences of the exact ratio to within the differencing error (\texttt{code/theory\_checks.py}).
+
+Table~\ref{tab:band} and Figure~\ref{fig:band} show the range of $r$ over all shapes as a function of $\omega$. The range widens steadily with volatility: from about $1\%$ at $\omega\to0$ to $3.4\%$ at $\omega=0.1$, $6.1\%$ at $\omega=0.2$ and $16\%$ at $\omega=0.5$. Where the edges are attained changes with $\omega$:
+\begin{itemize}
+\item \emph{Upper edge.} At every $\omega$ we examined, the supremum is the limit $\alpha\to-\infty$, where $\log X$ is a reflected half-normal.
+\item \emph{Lower edge.} The minimum is attained at a moderate positive shape for $\omega<0.48$ (from $\alpha=2.35$ at $\omega\to0$ to $\alpha\approx4.4$ at $\omega=0.3$). For $0.48\le\omega<0.89$ it is approached as $\alpha\to+\infty$. For $\omega\ge0.89$ it is the log-normal case $\alpha=0$.
+\end{itemize}
+
+For orientation, the funds of Section~\ref{sec:empirical} have log-volatilities between $0.036$ and $0.072$ per month, $0.063$ and $0.136$ per quarter, and $0.121$ and $0.293$ per year. At quarterly and annual horizons the band is therefore several times wider than the $1\%$ band of the skew-normal.
+
+\begin{table}[H]
+\caption{Range of $r=\MAD/\SD$ of the log-skew-normal distribution over the shape $\alpha$, by log-volatility $\omega$. Width is $100(\sup r/\min r-1)$. The first row is the skew-normal limit (Proposition~\ref{prop:limit}). The supremum is approached as $\alpha\to-\infty$; values computed on a grid of $241$ shapes with $|\alpha|\le316$.\label{tab:band}}
+\centering
+\input{tables/tab_band.tex}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{figures/fig_band.pdf}
+\caption{Range of $\MAD/\SD$ of the log-skew-normal distribution over all shapes (blue band), the log-normal case $\alpha=0$ (dashed) and the skew-normal band (gray).\label{fig:band}}
+\end{figure}
+
+The following results explain these features.
+
+\begin{Proposition}\label{prop:band}
+\begin{enumerate}
+\item[(a)] For any random variable $X$ with finite variance and mean $\mu$,
+\[
+\frac{\MAD(X)}{\SD(X)}\le2\sqrt{\min\{\Prob(X>\mu),\,\Prob(X<\mu)\}}.
+\]
+\item[(b)] $\sup_\alpha r(\omega,\alpha)\to0$ as $\omega\to\infty$. In particular, both edges of the band tend to zero.
+\item[(c)] For every $\omega$, $\partial r/\partial\alpha=0$ at $\alpha=0$, so the log-normal is a stationary point of $r(\omega,\cdot)$.
+\end{enumerate}
+\end{Proposition}
+
+\begin{proof}
+(a) $\MAD(X)=2\E(X-\mu)^+$. By the Cauchy--Schwarz inequality,
+\[
+\E(X-\mu)^+\le\sqrt{\Prob(X>\mu)\,\E[((X-\mu)^+)^2]}\le\sqrt{\Prob(X>\mu)}\,\SD(X).
+\]
+The same holds for $(X-\mu)^-$, since $\E(X-\mu)^-=\E(X-\mu)^+$.
+
+(b) Take $\xi=0$. Then $X>\mu$ if and only if
+\WRev{\[
+Z>c^*=\frac{\omega}{2}+\frac{\log\{2\Phi(\delta\omega)\}}{\omega}.
+\]}%
+By (a), it suffices to show that $\sup_\alpha\Prob(Z>c^*)\to0$. Two cases arise.
+\begin{itemize}
+\item \emph{Case $\delta\omega\ge-1$.} Then
+\WRev{\[
+c^*\ge\frac{\omega}{2}+\frac{\log\{2\Phi(-1)\}}{\omega}\to\infty .
+\]}%
+Since the $\SN$ density is at most $2\phi$, $\Prob(Z>c^*)\le2\{1-\Phi(c^*)\}\to0$.
+\item \emph{Case $\delta\omega<-1$.} Here $\alpha<0$. The Mills-ratio bound $\Phi(-x)\ge x\phi(x)/(1+x^2)$ gives
+\WRev{\[
+c^*\ge\frac{\omega(1-\delta^2)}{2}-\varepsilon_\omega=\frac{\omega}{2(1+\alpha^2)}-\varepsilon_\omega,\qquad \varepsilon_\omega=\frac{\log\omega+C}{\omega}\to0 .
+\]}%
+  \begin{itemize}
+  \item If $|\alpha|\ge\omega^{1/3}$: the density of $Z$ is at most $\sqrt{2/\pi}$, and $\Prob(Z>0)=\tfrac12-\arctan(|\alpha|)/\pi\le1/(\pi|\alpha|)$. Hence
+  \WRev{\[
+  \Prob(Z>c^*)\le\Prob(Z>0)+\sqrt{2/\pi}\,\varepsilon_\omega\le\frac{\omega^{-1/3}}{\pi}+\sqrt{2/\pi}\,\varepsilon_\omega .
+  \]}%
+  \item If $|\alpha|<\omega^{1/3}$: $c^*\ge\omega/\{2(1+\omega^{2/3})\}-\varepsilon_\omega\to\infty$, and the first case applies.
+  \end{itemize}
+\end{itemize}
+Both bounds tend to zero, uniformly in $\alpha$.
+
+(c) Use the representation $Z=\delta|U_0|+\sqrt{1-\delta^2}\,U_1$ with independent standard normal $U_0,U_1$. To first order in $\delta$, $X=e^{\omega Z}=e^{\omega U_1}(1+\delta V)+O(\delta^2)$, where $V=\omega|U_0|$ is independent of $U_1$. Multiplying a variable $Y$ by an independent factor $1+\delta V$ changes $\MAD(Y)$ and $\SD(Y)$ by the same factor $1+\delta\,\E V$ to first order in $\delta$. To see this, write
+\WRev{\[
+\E\big|Y(1+\delta V)-\E Y(1+\delta\E V)\big|=\E|Y-\E Y|+\delta\,\E V\,\E\big[\operatorname{sgn}(Y-\E Y)(Y-\E Y)\big]+o(\delta),
+\]}%
+and similarly for the variance. Hence the ratio is unchanged to first order, and $\delta=\alpha+O(\alpha^3)$.
+\end{proof}
+
+Proposition~\ref{prop:band}(c) shows that the log-normal is always a stationary point, and numerically it is a local minimum: $\partial^2r/\partial\alpha^2$ at $\alpha=0$ is positive and grows with $\omega$, from $0.026$ at $\omega=0.3$ to $0.25$ at $\omega=1$. For $\omega\ge0.89$ it is the global minimum, at first narrowly ($0.6218$ against $0.6228$ for $\alpha\to+\infty$ at $\omega=0.9$) and then by a growing margin.
+
+Part~(a) suggests why. The ratio is small when $\Prob(X>\mu)=\Prob(Z>c^*)$ is small.
+\begin{itemize}
+\item For the log-normal, $c^*=\omega/2$ and this probability is $1-\Phi(\omega/2)$.
+\item As $\alpha\to+\infty$, the heavier right tail of $Z$ makes it larger by a factor of about $\sqrt2$.
+\item For $\alpha<0$, the long left tail of $\log X$ piles mass near zero and pulls the mean down towards the bulk of the distribution.
+\end{itemize}
+Accordingly, the log-normal ratio
+\WRev{\[
+r(\omega,0)=\frac{2\{2\Phi(\omega/2)-1\}}{\sqrt{e^{\omega^2}-1}}
+\]}%
+decays like $2e^{-\omega^2/2}$. In contrast, $r(\omega,-\infty)$ decays only like $c\,\omega^{-1/2}$, with $c=2\sqrt2\,(2/\pi)^{1/4}\approx2.53$; this is a heuristic rate, with $0.243$ against $0.253$ at $\omega=100$ and $0.1436$ against $0.1459$ at $\omega=300$.
+
+The supremum peaks at $0.8543$ near $\omega=1.2$ and then decreases, so the band does not tend to a nondegenerate limit. Its relative width $\sup r/\min r$ grows without bound.
+
+\emph{On the claim about the supremum.} We have not proved that $\sup_\alpha r$ is the limit $\alpha\to-\infty$; the claim is numerical. In double precision it holds on a grid of $602$ shapes, including $\pm\infty$, for $\omega\le7$. Beyond $\omega\approx7$, double precision breaks down: an apparent counterexample at $\omega=8$ disappeared in $40$-digit arithmetic. In $40$-digit arithmetic we checked that $r$ is increasing in $|\alpha|$ on $\alpha<0$ for $\omega\in\{1,1.2,2,5,8,20,30\}$ (\texttt{code/band\_mp.py}). \XRev{Appendix~\ref{app:precision} explains where and why double precision fails.}
+
+\YRev{\emph{Analytical and numerical results.} Table~\ref{tab:status} summarizes which statements of this section are proved and which rest on numerical evidence. The numerical statements are evaluations of the exact closed form~\eqref{eq:mad} on parameter grids, not simulations, and the grids and precisions used are given in the table.}
+
+\begin{table}[H]
+\caption{\YRev{Status of the results on the ratio $r=\MAD/\SD$ and on the portfolio gap.}\label{tab:status}}
+\begin{adjustwidth}{-\extralength}{0cm}
+\centering
+\footnotesize
+\YRev{\begin{tabular}{>{\raggedright\arraybackslash}p{7.6cm}>{\raggedright\arraybackslash}p{2.2cm}>{\raggedright\arraybackslash}p{6.2cm}}
+\toprule
+Statement & Status & Evidence\\
+\midrule
+Skew-normal band $[0.79250,0.80063]$ (Corollary~\ref{cor:sn}) & closed form, evaluated & $801$ shapes, $|\alpha|\le1000$, and the limits $\alpha\to\pm\infty$\\
+First-order term $r_1$ as $\omega\to0$ (Proposition~\ref{prop:limit}) & proved & checked against finite differences\\
+$\MAD/\SD\le2\sqrt{\min\{\Prob(X>\mu),\Prob(X<\mu)\}}$ (Proposition~\ref{prop:band}(a)) & proved & any distribution with finite variance\\
+Both edges of the band tend to $0$ as $\omega\to\infty$ (Proposition~\ref{prop:band}(b)) & proved & \\
+Log-normal is a stationary point of $r(\omega,\cdot)$ (Proposition~\ref{prop:band}(c)) & proved & \\
+Log-normal is a local minimum; global minimum for $\omega\ge0.89$ & numerical & second derivative and grid of $241$ shapes\\
+Location of the lower edge for $\omega<0.89$ & numerical & grid of $241$ shapes, $|\alpha|\le316$\\
+Upper edge is the limit $\alpha\to-\infty$ & numerical & double precision for $\omega\le7$ ($602$ shapes); $40$ digits at $7$ values of $\omega$ up to $30$\\
+Peak $\sup r=0.8543$ near $\omega=1.2$ & numerical & grid in $\omega$\\
+Decay $r(\omega,-\infty)\sim2.53\,\omega^{-1/2}$ & heuristic & agreement at $\omega=100,300$\\
+Second-order gap bound (Proposition~\ref{prop:gap}, Lemma~\ref{lem:qg}, Corollary~\ref{cor:local}) & proved & constants $L$ estimated by Monte Carlo (Table~\ref{tab:rw})\\
+\bottomrule
+\end{tabular}}
+\end{adjustwidth}
+\end{table}
+
+\subsection{Why a Wide Band Does Not Separate MAD- and Variance-Optimal Portfolios}\label{sec:gap}
+
+\WRev{For skew-normal returns, the narrow band of $\MAD/\SD$ bounds the difference between MAD- and variance-optimal portfolios by about $1\%$ (Corollary~\ref{cor:local} below).} Under the log-skew-normal model the band is several times wider, so this bound becomes weaker. The band, however, describes the range of $r$ over \emph{all} shapes. What matters for portfolio choice is how much $r$ varies across the feasible \emph{portfolios}, and the risk gap depends on this variation only to second order.
+
+Let $K$ be a convex set of portfolio weights, for example $K=\{w\ge0,\ \mathbf 1^\top w=1\}$. Write $\SD(w)$ and $\MAD(w)$ for the standard deviation and MAD of the portfolio return, and $r(w)=\MAD(w)/\SD(w)$. Let $w_V$ minimize $\SD$ over $K$ and $w_M$ minimize $\MAD$ over $K$. \YRev{Put $f=\log\SD$ and $g=\log r$, so that $\log\MAD=f+g$.}
+
+\begin{Proposition}\label{prop:gap}
+\YRev{Suppose that}
+\YRev{\begin{enumerate}
+\item[(A1)] \emph{(quadratic growth)} $f(w)-f(w_V)\ge\frac{\mu}{2}\|w-w_V\|^2$ for all $w\in K$, for some $\mu>0$;
+\item[(A2)] \emph{(Lipschitz ratio)} $|g(w)-g(w')|\le L\|w-w'\|$ for all $w,w'\in K$.
+\end{enumerate}}
+Then
+\[
+\|w_M-w_V\|\le\frac{2L}{\mu},\qquad
+0\le\log\frac{\MAD(w_V)}{\MAD(w_M)}\le\frac{L^2}{2\mu},\qquad
+0\le\log\frac{\SD(w_M)}{\SD(w_V)}\le\frac{2L^2}{\mu}.
+\]
+\end{Proposition}
+
+\begin{proof}
+Put $\Delta=\|w_M-w_V\|$. By (A1) with $w=w_M$, $f(w_M)-f(w_V)\ge\frac{\mu}{2}\Delta^2$. Since $w_M$ minimizes $\log\MAD=f+g$ over $K$,
+\[
+0\le(f+g)(w_V)-(f+g)(w_M)=-\big[f(w_M)-f(w_V)\big]+\big[g(w_V)-g(w_M)\big]\le-\tfrac{\mu}{2}\Delta^2+L\Delta .
+\]
+The right-hand side is non-negative only if $\Delta\le2L/\mu$, and its maximum over $\Delta$ is $L^2/(2\mu)$. This gives the first two bounds. For the third, $f(w_M)-f(w_V)\le g(w_V)-g(w_M)\le L\Delta\le2L^2/\mu$.
+\end{proof}
+
+\YRev{If $f$ is $\mu$-strongly convex on $K$, the first-order optimality condition at $w_V$ implies (A1), so (A1) is weaker than strong convexity \citep{bonnans2000}. In the first version of this paper, we assumed strong convexity and verified it only locally, through the Hessian at an interior $w_V$. A positive-definite Hessian at one point does not, by itself, give a constant valid on all of $K$. The following lemma closes this gap: (A1) holds on the whole feasible set, with an explicit constant, whenever the covariance matrix is positive definite on the directions that keep the budget fixed.}
+
+\begin{Lemma}\label{lem:qg}
+\YRev{Let $\Sigma$ be the covariance matrix of the asset returns, let $K\subseteq\{w:\mathbf 1^\top w=1\}$ be convex and compact, and put
+\[
+\lambda_T=\min\big\{u^\top\Sigma u:\ \mathbf 1^\top u=0,\ \|u\|=1\big\},\qquad \bar q=\max_{w\in K}w^\top\Sigma w .
+\]
+If $\lambda_T>0$, then (A1) holds on $K$ with $\mu=\lambda_T/\bar q$. For the long-only set, $\bar q=\max_i\Sigma_{ii}$.}
+\end{Lemma}
+
+\begin{proof}
+\YRev{Let $q(w)=w^\top\Sigma w$, so that $f=\tfrac12\log q$, and let $w\in K$, $u=w-w_V$. Then $\mathbf 1^\top u=0$ and
+\[
+q(w)-q(w_V)=2w_V^\top\Sigma u+u^\top\Sigma u\ge u^\top\Sigma u\ge\lambda_T\|u\|^2,
+\]
+because $\nabla q(w_V)^\top u=2w_V^\top\Sigma u\ge0$ is the first-order optimality condition for the minimizer $w_V$ of the convex function $q$ over the convex set $K$. Since $\log(a/b)\ge(a-b)/a$ for $a,b>0$,
+\[
+f(w)-f(w_V)=\tfrac12\log\frac{q(w)}{q(w_V)}\ge\frac{q(w)-q(w_V)}{2q(w)}\ge\frac{\lambda_T}{2\bar q}\|u\|^2 .
+\]
+For the long-only set, $q$ is convex, so its maximum over the simplex is attained at a vertex.}
+\end{proof}
+
+\YRev{The constant of Lemma~\ref{lem:qg} is conservative, because it uses the largest variance in $K$. Since the MAD-optimal portfolio cannot be far from $w_V$, a sharper bound follows by restricting the Lipschitz constant to a neighbourhood of $w_V$ that is known to contain $w_M$.}
+
+\begin{Corollary}\label{cor:local}
+\YRev{Assume (A1), and let $\operatorname{osc}(g)=\sup_Kg-\inf_Kg$. Then:
+\begin{enumerate}
+\item[(a)] $\|w_M-w_V\|\le\rho:=\sqrt{2\operatorname{osc}(g)/\mu}$;
+\item[(b)] $\log\{\SD(w_M)/\SD(w_V)\}\le\operatorname{osc}(g)$ and $\log\{\MAD(w_V)/\MAD(w_M)\}\le\operatorname{osc}(g)$;
+\item[(c)] the bounds of Proposition~\ref{prop:gap} hold with $L$ replaced by the Lipschitz constant $L_\rho$ of $g$ on $K\cap\{w:\|w-w_V\|\le\rho\}$.
+\end{enumerate}
+In particular, for multivariate skew-normal returns, every portfolio return is skew-normal \citep{azzalini2014}, so $\operatorname{osc}(g)\le\log(0.80063/0.79250)$ by Corollary~\ref{cor:sn}, and both gaps in (b) are below $1.03\%$.}
+\end{Corollary}
+
+\begin{proof}
+\YRev{Since $(f+g)(w_M)\le(f+g)(w_V)$, we have $f(w_M)-f(w_V)\le g(w_V)-g(w_M)\le\operatorname{osc}(g)$, which gives the first inequality in (b) and, with (A1), part (a). The second inequality in (b) follows from $(f+g)(w_V)-(f+g)(w_M)\le g(w_V)-g(w_M)$, because $f(w_V)\le f(w_M)$. For (c), both $w_V$ and $w_M$ lie in the convex set $K\cap\{\|w-w_V\|\le\rho\}$, and the proof of Proposition~\ref{prop:gap} uses (A2) only for this pair.}
+\end{proof}
+
+The Lipschitz constant $L$ measures how fast the ratio $r$ changes as the weights move, and $\mu$ measures the curvature of portfolio risk. The risk gap is of order $L^2/\mu$. Even if $r$ varies by a few percent across portfolios, a gap of order $L$ would be of a few percent, but a gap of order $L^2/\mu$ is far smaller. \ZRev{Section~\ref{sec:rwdiag} estimates $\operatorname{osc}(g)$, $L_\rho$ and $\mu$ for the sector ETFs and compares the resulting bounds with the observed gaps.}
+
+%=================================================================
+\section{Estimation from MADs about the Quartiles}\label{sec:qmad}
+
+Corollary~\ref{cor:quantiles} makes it possible to fit the log-skew-normal model by matching mean absolute deviations rather than likelihoods. There are two routes. Since $\log X\sim\SN$, any skew-normal estimator applied to log-returns estimates $(\xi,\omega,\alpha)$. This is the route of Section~\ref{sec:empirical}. The second route matches absolute deviations of the returns themselves, in their original units. This is the scale on which a MAD-optimal portfolio measures risk \citep{konno1991}, so the second route fits the model to the quantity that the portfolio problem uses.
+
+\subsection{Estimating Equations}
+
+Let $x_1,\dots,x_n$ be gross returns with sample quartiles $\hat Q_1,\hat Q_2,\hat Q_3$, and let
+\[
+\hat d_j=\frac1n\sum_{i=1}^n\big|x_i-\hat Q_j\big|,\qquad j=1,2,3,
+\]
+be the empirical MADs about the sample quartiles. They are also the MADs of simple returns. By Corollary~\ref{cor:quantiles}(a), the theoretical MADs about the \emph{model} quartiles $q_j=e^{\xi+\omega z_j(\alpha)}$, with $z_j=z_{p_j}$ and $(p_1,p_2,p_3)=(\tfrac14,\tfrac12,\tfrac34)$, are
+\begin{gather*}
+\ZRev{\MAD_{q_j}(X)}=e^{\xi}A_j(\omega,\alpha),\\
+A_j(\omega,\alpha)=(2p_j-1)e^{\omega z_j(\alpha)}-2e^{\omega^2/2}\Phi(\delta\omega)+4e^{\omega^2/2}\,\Phi_2\big(\omega-z_j(\alpha),\;\delta\omega;\;\delta\big).
+\end{gather*}
+The location $\xi$ enters only through the factor $e^{\xi}$. Matching the median, $\hat Q_2=e^{\xi+\omega z_2(\alpha)}$, eliminates it and leaves three scale-free equations in the two unknowns $(\omega,\alpha)$:
+\begin{equation}\label{eq:qmad}
+\frac{\hat d_j}{\hat Q_2}=B_j(\omega,\alpha):=A_j(\omega,\alpha)\,e^{-\omega z_2(\alpha)},\qquad j=1,2,3 .
+\end{equation}
+Once $(\hat\omega,\hat\alpha)$ is found, $\hat\xi=\log\hat Q_2-\hat\omega\,z_2(\hat\alpha)$.
+
+The theoretical MADs must be evaluated at the model quartiles $q_j$, not at the sample quartiles. If the sample quartiles are substituted into the theoretical MAD and $\xi$ is kept as an unknown, the fitted model is not forced to have its quartiles at the sample quartiles. For the skew-normal family, this shortcut produces spurious roots and a singular Jacobian.
+
+\subsection{Identification}\label{sec:ident}
+
+Unlike for the skew-normal, the volatility $\omega$ affects both the spread and the skewness of $X$: even for $\alpha=0$ the gross return is right-skewed. Two-equation versions of~\eqref{eq:qmad} therefore need care. We evaluated the Jacobian determinants numerically for $\alpha\in\{\pm8,\pm4,\pm2,\pm1,\pm0.5\}$ and $\omega$ between $0.1$ and $2$.
+\begin{itemize}
+\item For the pair of ratios $(\hat d_1/\hat d_2,\ \hat d_3/\hat d_2)$, the determinant changes sign between $\alpha=1$ and $\alpha=2$ at every $\omega$ examined. This pair is therefore not suitable.
+\item For the pair $\big(\hat d_2/\hat Q_2,\ (\hat d_3-\hat d_1)/\hat d_2\big)$, which separates a spread measure from a skewness contrast, the determinant is positive for $\omega\le0.5$ and changes sign for $\omega\ge1$.
+\end{itemize}
+We therefore use the over-identified system~\eqref{eq:qmad}, whose $3\times2$ Jacobian $G$ of $(\log B_1,\log B_2,\log B_3)$ has full rank at every point of the grids below.
+
+\YRev{\emph{Weak identification of $\alpha$ for strong skewness.} The full-rank condition is verified numerically, not proved, and its strength depends on the parametrization. Table~\ref{tab:jac} reports the smallest singular value of $G$ over a broad grid, $\omega\in\{0.02,0.05,0.1,0.3,1,2,3\}$ and $|\alpha|$ up to $1000$. In the parametrization $(\log\omega,\alpha)$, the smallest singular value decays like $|\alpha|^{-3}$, from about $10^{-2}$ at $|\alpha|=2$ to $2\cdot10^{-6}$ at $|\alpha|=50$ and $3\cdot10^{-10}$ at $|\alpha|=1000$. The reason is that the law of $Z$ depends on $\alpha$ only through $\delta$, and
+\begin{equation}\label{eq:dddalpha}
+\frac{\partial\delta}{\partial\alpha}=(1+\alpha^2)^{-3/2}.
+\end{equation}
+For large $|\alpha|$, therefore, very different values of $\alpha$ give almost the same quartile MADs, and the least-squares criterion is nearly flat in $\alpha$. This, not a lack of data alone, is why estimates of $\alpha$ can run to any bound that is imposed.}
+
+\YRev{\emph{The bounded parametrization.} In the parametrization $(\log\omega,\delta)$, with $\delta\in[-1,1]$, the smallest singular value does not degenerate as $|\alpha|\to\infty$. For negative shapes with $\alpha\le-8$ it stays between $0.13$ and $0.40$ for every $\omega\le3$, including the limit $\delta=-1$. For positive shapes with $\alpha\ge8$ it is between $0.13$ and $0.15$ for $\omega\le0.3$ and $0.07$ at $\omega=1$, and it becomes small only for very large volatility ($\omega\ge2$). It is also small, about $7\cdot10^{-3}$, in a neighbourhood of symmetry ($|\alpha|\approx0.5$), which mirrors the singular Fisher information of the skew-normal at $\alpha=0$. The limits $\delta=\pm1$ are the half-normal laws $Z=\pm|U_0|$, which are proper members of the closed family. For $\omega\le1$ the Jacobian is well conditioned at these end points, because $B$ is smooth in $\delta$ up to $\delta=\pm1$ and its derivative in $\delta$ does not vanish there. Over the range of equity returns ($\omega\le0.3$), $\delta$ is therefore identified uniformly away from symmetry, and an estimate $\hat\delta=-1$ is a legitimate limiting estimate (a reflected half-normal log-return) rather than a numerical failure. We fit in the angle $\vartheta=\arctan\alpha=\arcsin\delta$, which keeps the parameter space closed, and report shapes on both scales.}
+
+\begin{table}[H]
+\caption{\YRev{Smallest singular value of the Jacobian of $(\log B_1,\log B_2,\log B_3)$ with respect to $(\log\omega,\alpha)$ and with respect to $(\log\omega,\delta)$, for selected $\omega$ and shapes. Entries for $\alpha=\pm\infty$ are the limits $\delta=\pm1$.}\label{tab:jac}}
+\centering
+\footnotesize
+\YRev{\input{tables/tab_jac.tex}}
+\end{table}
+
+\subsection{Algorithm and Properties}\label{sec:algo}
+
+We solve
+\[
+(\hat\omega,\hat\vartheta)=\arg\min_{\omega>0,\ |\vartheta|\le\vartheta_{\max}}\ \sum_{j=1}^{3}\big\{\log B_j(\omega,\tan\vartheta)-\log(\hat d_j/\hat Q_2)\big\}^2 .
+\]
+\XRev{\emph{Numerical details.} The minimization uses the trust-region reflective algorithm for bound-constrained least squares \citep{branch1999}, as implemented in \texttt{scipy.optimize.least\_squares} \citep{virtanen2020}, with $\omega=e^{\theta}$ unconstrained and the bound on $\vartheta$ handled by reflection. Tolerances are $10^{-12}$ on the change of the parameters (\texttt{xtol}), of the objective (\texttt{ftol}) and on the scaled gradient (\texttt{gtol}), with at most $2000$ function evaluations. We start from four shapes, $\alpha_0\in\{-3,-1,1,3\}$, each with $\omega_0$ equal to the sample standard deviation of log-returns, and keep the solution with the smallest objective. The skew-normal quartiles $z_j(\alpha)$ are computed by Brent's method to an absolute tolerance of $10^{-14}$ on a table of $4001$ values of $\vartheta$ in $[-\pi/2,\pi/2]$, including the half-normal limits, and interpolated by cubic splines; the interpolation error is below $10^{-9}$. The bivariate normal probabilities use the vectorized Owen-$T$ form of Remark~\ref{rem:owen}. As in the first version, the estimates reported in the tables use $|\alpha|\le50$, which is equivalent to $|\delta|\le0.9998$. Section~\ref{sec:boundary} repeats all fits with $|\alpha|\le20$, $200$ and $10^4$ (that is, $|\vartheta|\le\pi/2-10^{-4}$) and shows that the bound affects only an estimate that is at the half-normal limit. For all $60$ fits of Section~\ref{sec:qmadfits}, all four starts terminated on the tolerance criteria (status codes $2$--$4$) after at most $122$ function evaluations, and at least two of the four starts reached the same optimum (to $10^{-4}$ in $\vartheta$).} With $n=200\,000$ simulated monthly-type returns ($\xi=0.01$, $\omega=0.08$, $\alpha=-2.5$), the estimate was $(\hat\xi,\hat\omega,\hat\alpha)=(0.0105,0.0803,-2.61)$.
+
+The statistics $\hat d_j$ are smooth functionals of the empirical distribution. By Lemma~\ref{lem:madid}, $\hat d_j=n^{-1}\sum_i|x_i-q_j|+(2p_j-1)(\hat Q_j-q_j)+o_p(n^{-1/2})$, and the sample quartiles have the Bahadur representation. Hence the estimator is asymptotically normal wherever the Jacobian of $(B_j)$ has full rank.
+
+\YRev{\emph{Directional robustness.} A single return $x$ enters each $\hat d_j$ through $|x-\hat Q_j|$. Since gross returns are positive, a crash contributes at most $\hat Q_j$, a bounded amount, whereas a large gain contributes linearly in $x$. The robustness of Q-MAD is therefore \emph{directional}: it has bounded influence for large losses (downward outliers on the gross-return scale) but unbounded, linear influence for large gains. The maximum likelihood fit of Section~\ref{sec:empirical} works with log-returns $y=\log x$. Its score for the scale and the shape grows quadratically in $y$, in both tails, and fastest in the tail opposite to the skewness. For negatively skewed equity returns, that is the right tail. Large losses therefore have bounded influence on the Q-MAD fit but unbounded influence on the likelihood fit, whereas large gains have unbounded influence on both. The winsorized version below has bounded influence in both directions. When we call the estimators robust, we mean these properties and no more.}
+
+\subsection{Asymptotic Covariance and a Winsorized Version}\label{sec:qmadasym}
+
+\emph{Asymptotic covariance.} Write $\theta=(\log\omega,\alpha)$, $s_j=\log(\hat d_j/\hat Q_2)$ and $G=\partial\log B/\partial\theta^\top$ (a $3\times2$ matrix). The influence functions of the sample quartiles and of the MADs are
+\[
+\mathrm{IF}(x;Q_j)=\frac{p_j-\mathbf 1\{x\le q_j\}}{f_X(q_j)},\qquad
+\mathrm{IF}(x;d_j)=|x-q_j|-D_j+(2p_j-1)\,\mathrm{IF}(x;Q_j),
+\]
+with $D_j=\MAD_{q_j}(X)$. The second expression follows from Lemma~\ref{lem:madid}, since $\partial D_j/\partial q_j=2F_X(q_j)-1=2p_j-1$. Then
+\WRev{\[
+\mathrm{IF}(x;s_j)=\frac{\mathrm{IF}(x;d_j)}{D_j}-\frac{\mathrm{IF}(x;Q_2)}{q_2},\qquad
+\mathrm{IF}(x;\theta)=(G^\top G)^{-1}G^\top\,\mathrm{IF}(x;s),
+\]}%
+the second being the influence function of the least-squares solution. For the location,
+\WRev{\[
+\mathrm{IF}(x;\xi)=\frac{\mathrm{IF}(x;Q_2)}{q_2}-\nabla_\theta\{\omega z_2(\alpha)\}^\top\mathrm{IF}(x;\theta).
+\]}%
+Hence $\sqrt n(\hat\xi-\xi,\hat\omega-\omega,\hat\alpha-\alpha)$ is asymptotically normal with covariance $V=\E[\psi(X)\psi(X)^\top]$, where $\psi=(\mathrm{IF}_\xi,\ \omega\,\mathrm{IF}_{\log\omega},\ \mathrm{IF}_\alpha)$. We evaluate $V$ by Monte Carlo integration with $4\cdot10^6$ draws and compare it with the inverse Fisher information of the skew-normal maximum likelihood estimator on log-returns \citep{hampel1974,huber2009}. \YRev{By the delta method, the asymptotic variance of $\hat\delta$ is $(1+\alpha^2)^{-3}V_{\alpha\alpha}$, by~\eqref{eq:dddalpha}.}
+
+\emph{Winsorized version.} Like the MAD about the mean, $\hat d_j$ is linear in a large gain. The winsorized version (WQ-MAD) caps each deviation at $t=k(\hat Q_3-\hat Q_1)$:
+\[
+\hat d_j^{W}=\frac1n\sum_{i=1}^n\min\big(|x_i-\hat Q_j|,\,t\big),\qquad
+\E\min(|X-a|,t)=t+M(a)-\tfrac12\big\{M(a+t)+M(a-t)\big\},
+\]
+where $M(a)=\MAD_a(X)$ is given by Theorem~\ref{thm:madgen} and $M(a-t)=\mu-(a-t)$ when $a\le t$. The population counterpart is evaluated at the model quartiles with $t=k(q_3-q_1)$. The closed form was checked against Monte Carlo simulation, with relative errors below $3\cdot10^{-4}$, the size of the simulation error. Its influence function adds two terms to $\mathrm{IF}(x;d_j)$:
+\WRev{\[
+\big\{2F_X(q_j)-F_X(q_j-t)-F_X(q_j+t)\big\}\,\mathrm{IF}(x;Q_j)\quad\text{and}\quad
+\Prob(|X-q_j|>t)\,k\big\{\mathrm{IF}(x;Q_3)-\mathrm{IF}(x;Q_1)\big\},
+\]}%
+for the quartile and for the threshold. Both terms are bounded, so the influence function of WQ-MAD is bounded in both tails. \YRev{The winsorizing constant $k=1.5$ is the one used in Tukey's boxplot fences \citep{tukey1977}: deviations from a quartile larger than $1.5$ interquartile ranges are treated as outlying. Table~\ref{tab:effk} shows that it is also close to the efficient choice. The efficiency for the shape is largest for $k$ between $1$ and $1.5$ and falls quickly for larger $k$, which approach the unwinsorized Q-MAD; at $k=3$ the gain from winsorizing is almost gone. At the weekly horizon, the WQ-MAD shape estimates of the ETFs change by less than $0.3$ between $k=1$ and $k=2$. At the monthly and quarterly horizons they vary more, in line with the weak identification discussed in Section~\ref{sec:boundary} (\texttt{results/rev\_qmad\_sensitivity.csv}).}
+
+\emph{Efficiency.} Table~\ref{tab:qmadeff} reports the asymptotic efficiency relative to maximum likelihood, $V_{\rm ML}/V$, at $\omega=0.08$. Figure~\ref{fig:eff} traces it over the shape. All efficiencies peak at moderate skewness, $|\alpha|$ between $1.5$ and $3$, which is the range of the shapes fitted to equity returns (Section~\ref{sec:data}). They fall for strong skewness. The efficiencies are essentially independent of $\omega$: the values at $\omega=0.04$ and $0.15$ differ by at most $0.04$.
+\begin{itemize}
+\item The quartile-MAD estimator is inefficient for the shape (about $10\%$ for moderate skewness). It is more efficient for location and scale ($7$--$25\%$).
+\item Winsorizing helps substantially, as it does for the skew-normal \citep{pinsky2026qmad}: WQ-MAD reaches $35\%$ for the shape and $33$--$56\%$ for location and scale.
+\item For strong skewness ($\alpha=-5$), both versions estimate the shape poorly. Quartiles carry little information about how far the skewness exceeds a moderate level.
+\end{itemize}
+\YRev{\emph{Practical interpretation.} An efficiency of $e$ means that the estimator needs about $1/e$ times as many observations as maximum likelihood for the same precision, \emph{if the model is correct}. For moderate skewness, Q-MAD therefore needs about ten times, and WQ-MAD about three times, the sample size of likelihood for the shape. For strong skewness ($\alpha=-5$) the factors are about $70$ and $15$. In that regime the quartile-based estimators can still distinguish strong from moderate negative skewness, but not, say, $\alpha=-5$ from $\alpha=-10$. This is the weak identification of~\eqref{eq:dddalpha} again; on the $\delta$ scale, $\alpha=-5$ and $\alpha=-10$ correspond to $\delta=-0.981$ and $-0.995$. The location and scale, which matter more for risk measurement, are estimated with efficiencies of $15$--$47\%$ even there. The efficiency loss is the price of directional robustness: under contamination by large losses, which inflates the variance of the likelihood estimator without bound, the comparison reverses.}
+
+\begin{table}[H]
+\caption{Asymptotic efficiency of the quartile-MAD (Q-MAD) and winsorized quartile-MAD (WQ-MAD, $k=1.5$) estimators relative to maximum likelihood on log-returns, $\omega=0.08$.\label{tab:qmadeff}}
+\centering
+\small
+\input{tables/tab_qmadeff.tex}
+\end{table}
+
+\begin{table}[H]
+\caption{\YRev{Asymptotic efficiency of WQ-MAD relative to maximum likelihood as a function of the winsorizing constant $k$ ($\omega=0.08$; Monte Carlo integration with $2\cdot10^6$ draws). The row ``none'' is the unwinsorized Q-MAD.}\label{tab:effk}}
+\centering
+\small
+\YRev{\input{tables/tab_effk.tex}}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_eff.pdf}
+\caption{Asymptotic efficiency of the quartile-MAD (Q-MAD) and winsorized quartile-MAD (WQ-MAD, $k=1.5$) estimators relative to maximum likelihood, as a function of the true shape ($\omega=0.08$). The value $\alpha=0$ is omitted, since the Fisher information of the skew-normal is singular there.\label{fig:eff}}
+\end{figure}
+
+A simulation with $\omega=0.08$, $\alpha=-2.5$ and $n=1410$ (the weekly sample size, $500$ replications) confirms the asymptotic standard deviations. The robust standard deviations (interquartile range$/1.349$) of $\hat\alpha$ are $0.80$ for Q-MAD (asymptotic $0.78$), $0.40$ for WQ-MAD ($0.41$) and $0.21$ for ML ($0.24$), and those of $\hat\omega$ agree to within $5\%$. In samples of a few hundred, a small fraction of Q-MAD shape estimates reach the bound $|\alpha|=50$: $1\%$ at $n=1410$ and $9\%$ at $n=324$. Robust measures of spread are therefore more informative there than the variance. The price of bounded influence is thus a loss of efficiency that winsorizing reduces to a factor of about three for the shape. This is the familiar trade-off of robust estimation, and it explains why the quartile-MAD fits of Section~\ref{sec:qmadfits} are noisy at the monthly and quarterly horizons.
+
+%=================================================================
+\section{Application to Sector ETFs}\label{sec:empirical}
+
+\subsection{Data}\label{sec:data}
+
+We use daily dividend-adjusted closing prices of the nine Select Sector SPDR ETFs (XLB, XLE, XLF, XLI, XLK, XLP, XLU, XLV, XLY) and of SPY, from 22 December 1998 to \ZRev{30 December 2025}, the same data as in \citet{shah2026}. \ZRev{The prices were obtained from Yahoo Finance (adjusted close, which accounts for dividends and splits) and are distributed with our code. The ten series are aligned on their common trading days; SPY, which starts earlier, is truncated to the inception of the sector funds on 22 December 1998. After alignment there are $6797$ trading days and no missing values. Non-overlapping log-returns are formed from the last available price in each calendar week (ending on Friday), month and quarter, which gives $1410$, $324$ and $108$ observations per fund; for the portfolio study of Section~\ref{sec:portfolio}, calendar years give $27$ annual returns (1999--2025). All funds have the same dates, so the returns are aligned across funds.}
+
+\ZRev{SPY is included in the univariate estimation tables as a benchmark for the broad market. It is excluded from the portfolio study, because it is itself a capitalization-weighted combination of the sectors: its returns are almost a linear combination of the other nine, which would make the covariance matrix nearly singular and would not add an investable alternative.}
+
+\WRev{The likelihood estimates of the skew-normal shape of log-returns (Table~\ref{tab:qmad}) are negative for every fund at every horizon, between about $-0.9$ and $-3.6$, in line with the negative skewness of equity returns documented in \citet{kraus1976,harvey2000,cont2001}.}
+
+\subsection{Quartile-MAD Fits}\label{sec:qmadfits}
+
+Table~\ref{tab:qmad} compares the shape estimated by maximum likelihood on log-returns with the original-scale quartile-MAD estimate of Section~\ref{sec:qmad}. Appendix Table~\ref{tab:qmadexcl} repeats the comparison with the years 2008 and 2020 removed.
+
+At the weekly horizon ($n=1410$) the two methods agree on the sign. The quartile-MAD shape is negative for nine of the ten funds, the exception being XLI. For seven of the nine funds with a negative estimate, the quartile-MAD shape is larger in absolute value than the likelihood estimate. The differences lie well within the bootstrap uncertainty of the quartile-MAD estimate reported below. With 2008 and 2020 removed, maximum likelihood reverses the sign for XLF ($\hat\alpha=+0.76$), whereas the quartile-MAD estimate is essentially unchanged ($-2.14$ and $-2.09$).
+
+At the monthly ($n=324$) and quarterly ($n=108$) horizons, the quartile-MAD shape is negative for eight of ten funds, but it varies much more across funds than the likelihood estimate. \ZRev{One monthly estimate (XLU) is at the half-normal limit; Section~\ref{sec:boundary} examines such boundary estimates.} \ZRev{Positive Q-MAD estimates occur together with negative likelihood estimates for XLI (weekly), XLP and XLY (monthly) and XLB and XLY (quarterly). These differences are not evidence of positive skewness: in every such case the bootstrap interval of the Q-MAD shape is wide and contains both signs (Appendix Table~\ref{tab:qmadboot}), and the winsorized estimate is negative in all but one of them.}
+
+\emph{Uncertainty and fit.} Figure~\ref{fig:qmadci} and Appendix Table~\ref{tab:qmadboot} add the winsorized estimator (WQ-MAD, $k=1.5$), $95\%$ bootstrap percentile intervals for both shapes ($B=500$), the fitted $\omega$, and the ratio of the fitted to the sample MAD about the mean. \ZRev{Appendix Table~\ref{tab:qmadblock} gives the corresponding moving-block bootstrap intervals (Section~\ref{sec:block}).}
+\begin{itemize}
+\item \emph{Shape.} The intervals confirm the efficiency results of Section~\ref{sec:qmadasym}.
+  \begin{itemize}
+  \item The Q-MAD intervals exclude zero for only three funds at the weekly horizon and none at longer horizons. Many quarterly intervals reach the bound.
+  \item The WQ-MAD intervals are much shorter. They lie below zero for six of ten funds (weekly), four (monthly) and two (quarterly).
+  \item The WQ-MAD point estimate is negative for all ten funds at the weekly and quarterly horizons and for nine at the monthly horizon.
+  \end{itemize}
+\item \emph{Scale.} The fitted $\omega$ is close to the likelihood value, with median absolute differences of $5\%$ (weekly) to $10\%$ (quarterly) for Q-MAD.
+\item \emph{MAD about the mean.} The fits differ in how well they reproduce the MAD about the mean.
+  \begin{itemize}
+  \item Q-MAD matches the sample MAD to within $3.2\%$ for every fund and horizon (ratios $0.968$--$1.015$), as one would expect from an estimator built on MADs.
+  \item The likelihood fit overstates it, by $11\%$ in the median at the weekly horizon and by $5\%$ at the monthly and quarterly horizons. The Gaussian-tailed skew-normal fitted by likelihood inflates $\omega$ to accommodate the heavy tails of short-horizon returns.
+  \item WQ-MAD understates it ($9\%$ weekly, $5$--$7\%$ at longer horizons), because the winsorized deviations discount the tails by design.
+  \end{itemize}
+\end{itemize}
+
+\YRev{\emph{Sign versus magnitude.} The evidence about the sign of the skewness is much stronger than the evidence about its size, and we keep the two apart. As a measure of the evidence for the sign we report the bootstrap share of negative shape estimates (Table~\ref{tab:boundary}). For WQ-MAD, at least $90\%$ of the bootstrap estimates are negative for eight of the ten funds at every horizon (independent resampling; eight or nine with block resampling). The median share across funds is $99\%$ (weekly), $96\%$ (monthly) and $94\%$ (quarterly). For Q-MAD, the median shares are $93\%$, $89\%$ and $70\%$. The sign of the skewness is therefore well determined by WQ-MAD at all horizons, and by Q-MAD at the weekly horizon. The magnitude, in contrast, is poorly determined at the monthly and quarterly horizons: the $95\%$ intervals for $\delta$ typically extend from moderate values to the half-normal limit $\delta=-1$. At these horizons, the quartile-based shape estimates are therefore mainly qualitative.}
+
+Like other quantile-based shape estimators, the quartile-MAD estimators need larger samples than maximum likelihood to pin down the shape. With about a hundred observations, they are best read as a robustness check on the sign of the skewness rather than as a precise estimate of its size. Their advantage is on the original scale: they reproduce the absolute deviations of returns, the quantity that a MAD-based risk measure uses.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_qmadci.pdf}
+\caption{Shape estimates with $95\%$ bootstrap percentile intervals ($B=500$, independent resampling): quartile-MAD (Q-MAD), winsorized quartile-MAD (WQ-MAD, $k=1.5$) and maximum likelihood (ML, point estimate). Arrows mark intervals that extend beyond the plotted range (up to the bound $|\alpha|=50$ used in the first version).\label{fig:qmadci}}
+\end{figure}
+
+\begin{table}[H]
+\caption{Skew-normal shape of log-returns estimated by maximum likelihood (ML) on log-returns and by the original-scale quartile-MAD estimator (Q-MAD) of Section~\ref{sec:qmad}, full sample 1998--2025. $^{\dagger}$: estimate at the bound $|\alpha|=50$ used in the first version; \ZRev{without the bound, it is the half-normal limit $\hat\delta=-1$ (Section~\ref{sec:boundary})}. The last row counts negative estimates.\label{tab:qmad}}
+\centering
+\small
+\input{tables/tab_qmad.tex}
+\end{table}
+
+\subsection{\ZRev{Boundary Estimates and Weak Identification}}\label{sec:boundary}
+
+\ZRev{Boundary estimates must not be mistaken for evidence of very strong skewness. Table~\ref{tab:boundary} reports, for each estimator and horizon, how often the point estimate and the bootstrap estimates reach the bound $|\alpha|=50$, and the sensitivity of the point estimates to the bound.}
+
+\ZRev{Three findings stand out. First, only one of the $60$ point estimates is at the bound: the Q-MAD estimate for XLU at the monthly horizon. Its value follows the bound exactly ($-20$, $-50$ and $-200$ for bounds of $20$, $50$ and $200$, and $-10^4$ without an effective bound). In the $\delta$ parametrization it is the end point $\hat\delta=-1$. For this fund the least-squares criterion, minimized over $\omega$ for fixed $\alpha$, decreases monotonically as $\alpha\to-\infty$. The estimate is therefore the reflected half-normal limit, the member of the closed family closest to the data. It is not evidence that the skewness exceeds any particular value. All other point estimates are interior and change by less than $0.01$ when the bound is moved to $20$ or $200$ or removed. The one exception is the WQ-MAD estimate for SPY at the quarterly horizon, $-22.6$, which the smallest bound cuts to $-20$. Second, boundary values are frequent among bootstrap estimates at the monthly and quarterly horizons. On average $7.7\%$ and $14.3\%$ of the Q-MAD and $2.4\%$ and $14.7\%$ of the WQ-MAD bootstrap estimates reach the bound (up to $37\%$ for a single fund), and none do at the weekly horizon. Third, because the criterion is flat in $\alpha$ for large $|\alpha|$ (Section~\ref{sec:ident}), the bound determines where these bootstrap estimates end up, but not how many of them are strongly negative. On the $\delta$ scale they simply lie next to $-1$; the bound $|\alpha|\le50$ corresponds to $|\delta|\le0.9998$, so the intervals for $\delta$ in Appendix Table~\ref{tab:qmadblock} would change by at most $0.0002$ under any larger bound. We conclude that, at the monthly and quarterly horizons, the data identify the sign of the skewness and indicate that it is strong for some funds, but do not identify its magnitude.}
+
+\begin{table}[H]
+\caption{\ZRev{Boundary diagnostics for the shape estimates. Point: number of funds (of ten) whose estimate is at the bound $|\alpha|=50$. Bootstrap: average share of bootstrap estimates at the bound, under independent (i.i.d.) and moving-block resampling ($B=500$). Negative: median over funds of the bootstrap share of negative estimates. Changed: number of funds whose point estimate changes by more than $0.01$ when the bound is moved from $50$ to $20$, $200$ or removed ($|\alpha|\le10^4$).}\label{tab:boundary}}
+\centering
+\footnotesize
+\ZRev{\input{tables/tab_boundary.tex}}
+\end{table}
+
+\subsection{\ZRev{Serial Dependence and the Block Bootstrap}}\label{sec:block}
+
+\ZRev{The intervals of Appendix Table~\ref{tab:qmadboot} resample returns independently, which ignores serial dependence, volatility clustering and structural breaks \citep{cont2001}. The Q-MAD and WQ-MAD estimators are functions of marginal quantiles and MADs, so they remain consistent for stationary dependent returns, but their sampling variance is affected by dependence. We therefore repeated the bootstrap with the moving-block bootstrap \citep{kunsch1989}, resampling blocks of $\lceil n^{1/3}\rceil$ consecutive returns \citep{hall1995}: $12$ weeks, $7$ months and $5$ quarters. Appendix Table~\ref{tab:qmadblock} reports the intervals. The block intervals are very similar to the independent ones. The median ratio of the widths of the $\delta$ intervals (block over independent) is between $0.95$ and $1.00$ at each horizon and for both estimators. The share of bootstrap estimates at the bound changes little (Table~\ref{tab:boundary}), and the median share of negative estimates changes by at most four percentage points. Serial dependence of the non-overlapping returns therefore has little effect on the uncertainty of these marginal estimators. This is consistent with the weak autocorrelation of non-overlapping equity returns. The dependence that matters most, volatility clustering, affects the conditional rather than the unconditional distribution (Section~\ref{sec:discussion}).}
+
+\ZRev{\emph{Intervals that reach the bound.} Percentile intervals are computed from the bootstrap estimates as they are, including those at the bound. An interval that reaches $|\alpha|=50$ (or $\delta=\pm1$) should be read as one-sided: the data are compatible with arbitrarily strong skewness in that direction. Near the boundary of the parameter space, the bootstrap distribution need not approximate the sampling distribution, and percentile intervals need not have their nominal coverage \citep{andrews2000}. We therefore report the intervals for $\delta$ as descriptive measures of uncertainty rather than exact confidence intervals.}
+
+%=================================================================
+\section{MAD- versus Variance-Optimal Portfolios}\label{sec:portfolio}
+
+\subsection{A Multivariate Log-Skew-Normal Model}\label{sec:mvmodel}
+
+To study portfolios we need a joint model of the nine sector funds. We use the multivariate skew-normal distribution for log-returns \citep{azzalini2014}. Let
+\[
+\log X_i=\xi_i+\omega_iZ_i,\qquad Z=\delta\,|U_0|+V,\qquad V\sim N_9\big(\mathbf 0,\ \bar\Omega-\delta\delta^\top\big),
+\]
+with $U_0$ standard normal and independent of $V$, and $\bar\Omega$ a correlation matrix. Each $Z_i$ is then $\SN(\alpha_i)$ with $\delta_i=\alpha_i/\sqrt{1+\alpha_i^2}$, and the moment generating function is
+\WRev{\[
+\E e^{t^\top Z}=2e^{t^\top\bar\Omega t/2}\,\Phi(\delta^\top t).
+\]}%
+This gives the covariance matrix $\Sigma$ of gross returns in closed form: \ZRev{with $e_i$ the $i$-th unit vector,
+\begin{equation}\label{eq:sigmagross}
+\Sigma_{ij}=e^{\xi_i+\xi_j}\,\E e^{(\omega_ie_i+\omega_je_j)^\top Z}-\E X_i\,\E X_j,\qquad \E X_i=e^{\xi_i}\,\E e^{\omega_ie_i^\top Z}.
+\end{equation}}
+
+\ZRev{\emph{Calibration.} The model is calibrated separately at each horizon in four steps.
+\begin{enumerate}
+\item \emph{Margins.} Fit $(\xi_i,\omega_i,\alpha_i)$ fund by fund by maximum likelihood on log-returns (L-BFGS-B, four starting shapes $\{-3,-1,0,1\}$, $|\alpha_i|\le20$), and put $\delta_i=\alpha_i/\sqrt{1+\alpha_i^2}$.
+\item \emph{Dependence.} Choose $\bar\Omega$ so that the correlation matrix of $Z$ equals the sample correlation matrix $\hat R$ of log-returns. Since $\Cov(Z)=\bar\Omega-\tfrac{2}{\pi}\delta\delta^\top$ and $\Var Z_i=1-\tfrac2\pi\delta_i^2=:v_i$, this gives
+\begin{equation}\label{eq:omegabar}
+\bar\Omega_{ij}=\hat R_{ij}\sqrt{v_iv_j}+\tfrac2\pi\delta_i\delta_j\quad(i\ne j),\qquad\bar\Omega_{ii}=1 .
+\end{equation}
+\item \emph{Validity.} The construction requires $\Psi=\bar\Omega-\delta\delta^\top$ to be positive definite. If its smallest eigenvalue is below $10^{-8}$, multiply all $\delta_i$ by $0.97$ and return to step~2. The resulting common factor is $s=0.97^m$, where $m$ is the number of iterations needed.
+\item \emph{Final parameters.} Use $\xi_i$, $\omega_i$ from step~1, the shrunk shapes $\delta_i^{\rm used}=s\delta_i$, and $\bar\Omega$ from~\eqref{eq:omegabar} computed with the shrunk shapes.
+\end{enumerate}
+The portfolio results use these shrunk parameters. By construction, the correlation matrix of the standardized log-returns $Z$ reproduces $\hat R$ exactly, and so does that of the log-returns. The shrinkage was needed at all three horizons, with $s=0.97^2=0.941$ at the monthly and quarterly horizons and $s=0.97^9=0.760$ at the annual horizon.}
+
+\ZRev{\emph{Effect of the shrinkage on the margins.} Shrinking $\delta$ while holding $\xi_i$ and $\omega_i$ at their likelihood values changes the margins (\texttt{results/rev\_calibration\_marginals.csv}). At the monthly and quarterly horizons ($s=0.941$), the shapes $|\alpha_i|$ fall by $13$--$40\%$. The skewness of the log-returns falls by $25$--$34\%$: monthly from between $-0.54$ and $-0.21$ to between $-0.37$ and $-0.16$, quarterly from between $-0.74$ and $-0.40$ to between $-0.49$ and $-0.28$. The log-likelihood of each margin falls by $0.8$--$4.2$ units (on average $1.8$--$2.1$). Because $\Var Z_i=1-2\delta_i^2/\pi$ increases as $|\delta_i|$ decreases, the SD and MAD of gross returns increase by $4$--$7\%$ (monthly) and $6$--$10\%$ (quarterly), and the means by $23$--$41$ and $39$--$99$ basis points per period. At the annual horizon ($s=0.760$, only $27$ observations) the change is large: the skewness falls by $72$--$81\%$ and the SD rises by $21$--$68\%$. The baseline model therefore reproduces the correlation matrix of log-returns exactly but the margins only approximately. Calibration~(i) below removes most of the marginal distortion. Refitting $\xi_i$ and $\omega_i$ by maximum likelihood, given the shrunk shape, changes the monthly and quarterly SD of gross returns by less than $2\%$ and the means by at most $23$ basis points, at a cost of at most $1.5$ units of log-likelihood per fund (at the annual horizon the SD stays within $17\%$). The implied correlations of gross returns differ from the sample correlations of gross returns by at most $0.011$ (monthly), $0.036$ (quarterly) and $0.066$ (annual).}
+
+\YRev{\emph{Sensitivity to the calibration.} The single skewness factor and the shrinkage are modelling choices. Table~\ref{tab:calib} repeats the portfolio comparison under four alternatives: (i) the shrunk shapes with $\xi_i$ and $\omega_i$ refitted by maximum likelihood given the shrunk shape, so that each margin is the best fit with that shape; (ii) the unshrunk likelihood shapes, with $\Psi$ made positive definite by raising its eigenvalues to $10^{-6}$ and rescaling its diagonal, at the cost of no longer reproducing $\hat R$ exactly; (iii) shapes halved; and (iv) no skewness ($\delta=0$, the multivariate log-normal). In all $15$ combinations of horizon and calibration, the MAD and SD gaps remain below $0.04\%$, and the turnover between the two portfolios remains below $3\%$. The largest gaps occur for calibration~(ii), which keeps the likelihood shapes but distorts the correlations, by up to $0.19$ at the quarterly and $0.82$ at the annual horizon. With refitted margins, with halved shapes and with no skewness at all, the gaps are as small as in the baseline. The conclusion therefore does not depend on how the shrinkage is handled.}
+
+\begin{table}[H]
+\caption{\YRev{Sensitivity of the model-based comparison to the calibration. Shrink: factor applied to the likelihood shapes. Corr.\ error: largest absolute difference between the model correlation of gross returns and the sample correlation of gross returns. Gaps and turnover in \%, mean over $5$ replications ($40\,000$ optimization and $10^6$ evaluation scenarios each); the SD gap is computed from the exact covariance~\eqref{eq:sigmagross}.}\label{tab:calib}}
+\centering
+\footnotesize
+\YRev{\input{tables/tab_calib.tex}}
+\end{table}
+
+\subsection{MAD- versus Variance-Optimal Portfolios}
+
+We compute the long-only minimum-variance portfolio from the exact covariance matrix~\eqref{eq:sigmagross}. We compute the long-only minimum-MAD portfolio by the linear program of \citet{konno1991}, with $40\,000$ simulated scenarios. \ZRev{Both portfolios are then evaluated on the same independent sample of $1\,000\,000$ scenarios (common random numbers).} Table~\ref{tab:portfolio} reports the percentage by which the minimum-variance portfolio exceeds the minimum MAD (MAD gap), the percentage by which the minimum-MAD portfolio exceeds the minimum standard deviation (SD gap), and the turnover between the two, $\frac12\sum_i|w_{V,i}-w_{M,i}|$.
+
+\ZRev{\emph{Sign convention.} Both gaps are defined so that they are non-negative for exact optimizers:
+\[
+\text{MAD gap}=100\Big\{\frac{\MAD(w_V)}{\MAD(w_M)}-1\Big\},\qquad \text{SD gap}=100\Big\{\frac{\SD(w_M)}{\SD(w_V)}-1\Big\}.
+\]
+A positive MAD gap means that the variance-optimal portfolio has a larger MAD than the MAD-optimal one, and a positive SD gap means that the MAD-optimal portfolio has a larger SD than the variance-optimal one. A small negative MAD gap can occur because $w_M$ minimizes the MAD of the $40\,000$ optimization scenarios, not the MAD of the evaluation scenarios or the population MAD. When the population gap is of the order of the sampling error of $w_M$, the evaluated MAD of $w_V$ can therefore be slightly smaller. The SD gap computed from the exact covariance matrix is never negative.}
+
+\ZRev{\emph{Computational details.} Scenarios are generated with NumPy's PCG64 generator from the stochastic representation $Z=\delta|U_0|+V$, with $V=L\varepsilon$ and $L$ the Cholesky factor of $\Psi$. The seeds are fixed in the scripts: $2026$ for the original comparison (script \texttt{portfolio.py}), and $20261216$ for the replications, $31$ for the convergence study, $7$ for the diagnostics of Section~\ref{sec:rwdiag} and $57$ for the calibration study (script \texttt{rev\_run\_portfolio\_checks.py}). The minimum-variance problem is solved by sequential quadratic programming (SLSQP) with \texttt{ftol}$\,=10^{-15}$. The Konno--Yamazaki linear program, $\min_w S^{-1}\sum_s|d_s^\top w|$ over the simplex with centred scenarios $d_s$, is solved with the HiGHS dual simplex solver \citep{huangfu2018} through \texttt{scipy.optimize.linprog}, with primal and dual feasibility tolerances of $10^{-10}$. In the revision we solve it through its dual, $\max_{|u_s|\le1/S}\min_i(D^\top u)_i$, which has $S+1$ variables and only nine constraints. The optimal weights are the multipliers of these constraints. The dual gives the same weights as the primal formulation of the first version (largest difference $6\cdot10^{-17}$ in a test with $40\,000$ scenarios) about $80$ times faster, which makes the replication and convergence studies below feasible.}
+
+Under the model, the two portfolios are practically identical at every horizon. \ZRev{The risk gaps are below $0.03\%$, and the weights differ by less than $2.5\%$ (Table~\ref{tab:portfolio}).} To mimic longer horizons, we scale all volatilities of the quarterly model by factors up to $4$, which corresponds to a log-volatility of about $0.6$. Even then the gaps stay below $0.2\%$. This is the behaviour predicted by Proposition~\ref{prop:gap}: the ratio $r(w)$ varies little across portfolios of these funds, and the gap depends on its variation only quadratically. The wider $\MAD/\SD$ band of Section~\ref{sec:ratio} therefore does not translate into different optimal portfolios.
+
+\begin{table}[H]
+\caption{Minimum-variance versus minimum-MAD long-only portfolios of the nine sector funds. MAD gap: $100\{\MAD(w_V)/\MAD(w_M)-1\}$; SD gap: $100\{\SD(w_M)/\SD(w_V)-1\}$; turnover $\frac12\sum_i|w_{V,i}-w_{M,i}|$ in \%. Model: multivariate log-skew-normal fitted to the horizon; \ZRev{mean and standard deviation (in parentheses) over $20$ independent replications, each with new optimization ($40\,000$) and evaluation ($10^6$) scenarios; the SD gap is computed from the exact covariance matrix}. Historical: both portfolios optimized and evaluated on the observed returns \ZRev{(in sample; see Section~\ref{sec:oos} for out-of-sample results)}. Lower rows: quarterly model with all volatilities scaled.\label{tab:portfolio}}
+\begin{adjustwidth}{-\extralength}{0cm}
+\centering
+\footnotesize
+\input{tables/tab_portfolio.tex}
+\end{adjustwidth}
+\end{table}
+
+\subsection{\XRev{Monte Carlo Precision and Convergence}}\label{sec:mcprec}
+
+\XRev{Because the model-based gaps are tiny, their numerical precision matters. Table~\ref{tab:portfolio} now reports the mean and the standard deviation over $20$ independent replications, each with new optimization and evaluation samples. At the observed volatilities, the mean MAD gap is between $-0.005\%$ and $+0.001\%$, with a standard deviation of $0.003$--$0.005\%$ across replications, and the exact SD gap is $0.003$--$0.010\%$ (the largest value in any replication is $0.024\%$). The MAD gaps are therefore indistinguishable from zero. The SD gaps, which are positive by construction, are of the order of the sampling error of $w_M$. The turnover between the two portfolios is $0.5$--$1.3\%$ on average. When all volatilities are scaled by $2$, $3$ and $4$, the gaps grow to $0.013$--$0.017\%$, $0.026$--$0.033\%$ and $0.11$--$0.15\%$. They are then clearly distinguishable from zero, but remain below $0.2\%$ in every replication.}
+
+\XRev{Table~\ref{tab:conv} studies convergence in the number $S$ of optimization scenarios, from $2500$ to $320\,000$, with $10$ replications each, for the quarterly model at the observed and at four times the observed volatility. The reference is the minimum-MAD portfolio computed from $2\cdot10^6$ scenarios, and all portfolios are evaluated on a common, independent sample of $2\cdot10^6$ scenarios. The weights converge steadily. At the observed volatility, the distance from the reference portfolio falls from $3.6\%$ at $S=2500$ to $0.5\%$ at $S=40\,000$ and $0.2\%$ at $S=320\,000$. The excess MAD of the sampled portfolio over the reference falls from $0.07\%$ to $0.002\%$ and $0.0003\%$. With $S=40\,000$, as used in Table~\ref{tab:portfolio}, the MAD gap is estimated with a bias of about $-0.002$ percentage points relative to the reference value of $0.005\%$, and with a standard deviation of $0.0015$. At four times the volatility, the reference gap is $0.140\%$, and the gap at $S=40\,000$ is $0.134\%$ (standard deviation $0.005$). For small samples ($S\le10\,000$) at the observed volatility, the MAD gap is negative on average. With few scenarios, $w_M$ fits sampling noise, so on new scenarios it does worse than $w_V$, even on the MAD criterion. The gaps reported in Table~\ref{tab:portfolio} are therefore accurate to within about $0.002$ (observed volatility) and $0.006$ (four times the volatility) percentage points, well below any economically relevant level.}
+
+\begin{table}[H]
+\caption{\XRev{Convergence of the minimum-MAD portfolio in the number $S$ of optimization scenarios (quarterly model; $10$ replications per $S$). Distance: turnover $\frac12\sum_i|w_{M,i}(S)-w_{M,i}^{\rm ref}|$ from the reference portfolio ($S=2\cdot10^6$), in \%. Excess MAD: $100\{\MAD(w_M(S))/\MAD(w_M^{\rm ref})-1\}$. MAD gap and exact SD gap as in Table~\ref{tab:portfolio}. Mean (standard deviation).}\label{tab:conv}}
+\begin{adjustwidth}{-\extralength}{0cm}
+\centering
+\footnotesize
+\XRev{\input{tables/tab_conv.tex}}
+\end{adjustwidth}
+\end{table}
+
+\subsection{\ZRev{How Much Does $r(w)$ Vary? The Constants of Proposition~\ref{prop:gap}}}\label{sec:rwdiag}
+
+\ZRev{To connect Proposition~\ref{prop:gap} with the numbers, we estimate its ingredients for the fitted models. For each model we compute $r(w)$ for $4011$ long-only portfolios: the nine single-fund portfolios, $3000$ portfolios drawn uniformly from the simplex, $1000$ portfolios concentrated near $w_V$, and $w_V$ and $w_M$ themselves. The SD is exact~\eqref{eq:sigmagross}; the MAD and its gradient,
+\[
+\nabla\MAD(w)=\E\big[\operatorname{sgn}\{(X-\E X)^\top w\}(X-\E X)\big],
+\]
+are estimated from a common sample of $400\,000$ scenarios. From these we obtain the range of $r(w)$ over the simplex, $\operatorname{osc}(g)$, the constant $\mu=\lambda_T/\bar q$ of Lemma~\ref{lem:qg}, the radius $\rho$ of Corollary~\ref{cor:local}, and $L_\rho$, the largest norm of the projected gradient of $g$ over the sampled portfolios within distance $\rho$ of $w_V$. The estimate of $L_\rho$ is a sample maximum and therefore a lower estimate of the true supremum. Table~\ref{tab:rw} reports the results.}
+
+\ZRev{Across all long-only portfolios, $r(w)$ varies by $0.55\%$ (monthly), $1.4\%$ (quarterly) and $3.0\%$ (annual), and by $7.3\%$ in the quarterly model with four times the volatility. This variation is far smaller than the width of the $\MAD/\SD$ band over all shapes, because portfolio returns average the shapes of their constituents. By Corollary~\ref{cor:local}(b), the oscillation alone bounds both gaps by these percentages. The second-order bound of Proposition~\ref{prop:gap}, with $\mu$ from Lemma~\ref{lem:qg} and the estimated $L_\rho$, is sharper for the monthly model ($0.37\%$ for the MAD gap). For the longer horizons it is not informative, because the global constant $\mu=\lambda_T/\bar q$ uses the variance of the riskiest single fund and is therefore conservative. The observed gaps are two to three orders of magnitude below all these bounds: the SD gap is $0.002\%$ (monthly), $0.008\%$ (quarterly), $0.0003\%$ (annual) and $0.10\%$ (quarterly, ${\times}4$). The reason is visible in the last columns: at the observed volatilities, $r(w_V)$ and $r(w_M)$ differ only in the fourth decimal place, and $w_M$ lies within a distance of $0.001$--$0.03$ of $w_V$. Between $w_V$ and $w_M$, $\log r$ changes by at most about $0.01$ per unit of distance at the observed volatilities (about $0.08$ at four times the volatility), whereas the curvature of $\log\SD$ along the segment from $w_V$ to $w_M$ is between $0.5$ and $2.9$. With these effective constants, $L^2/\mu$ reproduces the order of magnitude of the observed gaps. The proposition therefore explains the mechanism, and its global constants give a conservative, verifiable bound.}
+
+\begin{table}[H]
+\caption{\ZRev{Variation of $r(w)=\MAD(w)/\SD(w)$ over the long-only portfolios and the constants of Proposition~\ref{prop:gap}. Range: $100\{\max r/\min r-1\}$ over $4011$ portfolios. $\mu=\lambda_T/\bar q$ (Lemma~\ref{lem:qg}); $\rho$ (Corollary~\ref{cor:local}); $L_\rho$: estimated Lipschitz constant of $\log r$ within distance $\rho$ of $w_V$. Bounds (\%): $100(e^{L_\rho^2/(2\mu)}-1)$ for the MAD gap and $100(e^{\min\{2L_\rho^2/\mu,\ \operatorname{osc}(g)\}}-1)$ for the SD gap. Observed: SD gap of the minimum-MAD portfolio from $400\,000$ scenarios, with the exact covariance.}\label{tab:rw}}
+\begin{adjustwidth}{-\extralength}{0cm}
+\centering
+\footnotesize
+\ZRev{\input{tables/tab_rw.tex}}
+\end{adjustwidth}
+\end{table}
+
+\subsection{\XRev{Historical Data: In Sample and Out of Sample}}\label{sec:oos}
+
+\ZRev{On historical data, optimizing each criterion in sample gives gaps of $1$--$3\%$ and turnover of $10$--$20\%$ (Table~\ref{tab:portfolio}, right). This comparison optimizes and evaluates each portfolio on the same observed returns. It is therefore an in-sample comparison: each portfolio is evaluated on the criterion for which it was fitted to exactly these data, which favours it by construction, and the comparison says nothing about performance on new data. We interpret the larger in-sample gaps as the effect of estimation noise in a few hundred (or a few dozen) scenarios, as opposed to the shape of the return distribution; the out-of-sample comparison below supports this interpretation, but does not prove it.}
+
+\YRev{The model-based and the historical comparisons answer different questions. The model-based comparison asks how different the two optimal portfolios are when the return distribution is known: it isolates the effect of skewness, and it finds the difference negligible. It does not establish that the two criteria produce nearly identical portfolios in practice, where the distribution is estimated and may be misspecified. Estimation error affects the two criteria differently \citep{simaan1997,chopra1993}, and the historical comparison includes it.}
+
+\XRev{\emph{Out-of-sample design.} We compare the two criteria in a rolling out-of-sample experiment. At each rebalancing date, both portfolios are estimated from a trailing window of returns and held over the next period, so the evaluation returns are never used for estimation. We use weekly returns with a window of $260$ weeks and rebalancing every four weeks; monthly returns with windows of $60$ and $120$ months and monthly rebalancing; and quarterly returns with a window of $40$ quarters. In the ``historical'' version, the minimum-variance portfolio uses the sample covariance matrix and the minimum-MAD portfolio solves the Konno--Yamazaki program on the window returns. In the ``model'' version (monthly, $120$ months; quarterly), the multivariate log-skew-normal model of Section~\ref{sec:mvmodel} is fitted to each window, the minimum-variance portfolio uses its exact covariance, and the minimum-MAD portfolio is computed from $40\,000$ scenarios simulated from it. We report the realized out-of-sample SD and MAD of each strategy's returns, the gaps (defined as in Table~\ref{tab:portfolio}), $95\%$ circular block-bootstrap intervals for the gaps (blocks of $\lceil n^{1/3}\rceil$ periods, $2000$ resamples), and the average turnover between the two strategies. To check the influence of crisis periods, we repeat the evaluation without the out-of-sample returns of 2008 and 2020.}
+
+\XRev{Table~\ref{tab:oos} reports the results. Neither criterion is better out of sample. With sample estimates (``Hist.''), the out-of-sample MAD gap lies between $-1.8\%$ and $+1.2\%$ and the SD gap between $-0.2\%$ and $+3.1\%$. All $95\%$ intervals contain zero, in the full sample and without 2008 and 2020, at all horizons and window lengths. The two strategies hold quite different weights (average turnover between them of $15$--$21\%$), yet their out-of-sample returns have correlations of $0.97$--$0.98$. The SD gap is positive in most designs, so the minimum-variance strategy tends to have the lower realized SD, as it should. The MAD gap, in contrast, is negative or zero in four of the eight designs: there the minimum-MAD strategy does not even achieve a lower out-of-sample MAD. This is consistent with the larger estimation risk of the MAD model in small samples \citep{simaan1997}. With the fitted log-skew-normal model (``Model''), the two strategies are almost identical out of sample. The gaps are within $\pm0.17\%$, all intervals lie within $\pm0.41\%$, the average turnover between the strategies is $1.2$--$1.3\%$, and the correlation of their returns is $0.9999$. The out-of-sample evidence therefore confirms the model-based conclusion: the choice of risk criterion has no detectable effect on realized risk. The in-sample differences of Table~\ref{tab:portfolio} do not carry over out of sample.}
+
+\begin{table}[H]
+\caption{\XRev{Rolling out-of-sample comparison of minimum-variance and minimum-MAD long-only portfolios of the nine sector funds. Window: estimation window in periods. $n$: number of out-of-sample returns. SD and MAD: realized out-of-sample standard deviation and MAD of simple returns of the minimum-variance (MV) and minimum-MAD (MM) strategies, in \%. Gaps as in Table~\ref{tab:portfolio}, with $95\%$ circular block-bootstrap intervals. Turnover: average $\frac12\sum_i|w_{V,i}-w_{M,i}|$ between the strategies, in \%. Hist.: sample estimates; Model: multivariate log-skew-normal fitted to each window.}\label{tab:oos}}
+\begin{adjustwidth}{-\extralength}{0cm}
+\centering
+\scriptsize
+\XRev{\input{tables/tab_oos.tex}}
+\end{adjustwidth}
+\end{table}
+
+%=================================================================
+\section{Discussion}\label{sec:discussion}
+
+\subsection{Limitations}
+
+The log-skew-normal is a one-period model. A sum of independent skew-normal variables is not skew-normal, so the model is not closed under time aggregation: if monthly log-returns are skew-normal, quarterly log-returns are only approximately so. We therefore fit each horizon separately. The log-normal model is consistent across horizons, which is one reason it remains the standard model in continuous-time finance and option pricing.
+
+\YRev{The model is also static. Actual returns exhibit volatility clustering, serial dependence in absolute returns and structural breaks \citep{cont2001,bollerslev1986}, none of which a fixed distribution captures. Our estimates should therefore be read as estimates of the unconditional (marginal) distribution of returns at each horizon. Three checks indicate how sensitive the conclusions are to this simplification. First, the moving-block bootstrap (Section~\ref{sec:block}), which preserves short-range dependence, gives intervals of similar width to the independent bootstrap. Second, removing the two most turbulent years, 2008 and 2020, leaves the sign of the Q-MAD shape estimates largely unchanged (Appendix Table~\ref{tab:qmadexcl}) and does not change the out-of-sample comparison of the two portfolio criteria (Table~\ref{tab:oos}). Third, the conclusion about MAD- and variance-optimal portfolios holds at all horizons from weekly to annual, under the model and out of sample. A conditional model, for example a GARCH process with skew-normal innovations, would be needed to forecast risk; the closed forms of Section~\ref{sec:mad} would then apply to the conditional distribution of each period's return.}
+
+The multivariate model of Section~\ref{sec:portfolio} has a single skewness factor $|U_0|$ shared by all funds, and its shape parameters had to be shrunk to obtain a valid correlation structure. Richer dependence, for example through a skew-normal copula or several skewness factors, could change the portfolio results quantitatively. \YRev{Table~\ref{tab:calib} shows that the conclusion does not depend on how the shrinkage is handled: even with no skewness at all, the gaps remain of the same negligible size. Corollary~\ref{cor:local} also gives a model-free bound: whatever the joint law, the two optima differ in risk by at most the oscillation of $\log r$ over the feasible portfolios.}
+
+The log-skew-normal has Gaussian-type tails on the log scale. The log-skew-$t$ distribution allows heavier tails, but its positive moments do not exist \citep{marchenko2010}, so the MAD and the variance of gross returns are infinite under it; a log-extended skew-normal model, or a mixture of log-skew-normals, would keep all moments finite. The supremum of the band, attained in the limit $\alpha\to-\infty$, has been verified numerically but not proved. The quartile-MAD estimators trade efficiency for robustness; with about a hundred observations they determine the sign of the skewness rather than its size. \YRev{Their robustness is directional: bounded for large losses, but not for large gains unless the deviations are winsorized.}
+
+%=================================================================
+\section{Conclusions}\label{sec:conclusions}
+
+The log-skew-normal model nests the log-normal model, allows negatively skewed returns and keeps all moments finite. Its mean absolute deviation about any point is available in closed form, through Owen's $T$-function.
+
+Unlike the skew-normal case, the ratio of MAD to standard deviation is not confined to a narrow band: its range widens with volatility, its upper edge is attained, numerically, in the limit of maximal negative skewness, and both edges tend to zero for very large volatility. MAD- and variance-optimal portfolios nevertheless remain practically identical, because the risk gap is of second order in the variation of this ratio across portfolios. \YRev{The curvature condition behind this result holds on the whole feasible set whenever the covariance matrix is positive definite.} \XRev{Out of sample, the two criteria give portfolios whose realized risks cannot be told apart.} For portfolio selection, the choice between MAD and variance as the optimization criterion therefore matters little, even under skewed log-returns.
+
+The quartile-MAD estimators fit the model on the scale of gross returns with bounded influence of large losses. Their cost is efficiency, which winsorizing reduces to a factor of about three for the shape. \YRev{The shape is identified far better through $\delta$ than through $\alpha$; with samples of about a hundred, the estimators reliably determine the sign of the skewness but not its size.}
+
+%=================================================================
+\vspace{6pt}
+
+\authorcontributions{Conceptualization, E.P.; methodology, T.K. and E.P.; software, T.K.\ \WRev{and E.P.}; validation, T.K. and E.P.; formal analysis, T.K. and E.P.; investigation, T.K.; data curation, T.K.; writing---original draft preparation, T.K.; writing---review and editing, T.K. and E.P.; visualization, T.K.; supervision, E.P.; project administration, E.P. All authors have read and agreed to the published version of the manuscript.}
+
+\funding{This research received no external funding.}
+
+\institutionalreview{Not applicable.}
+
+\informedconsent{Not applicable.}
+
+\dataavailability{\WRev{The data and the Python code that reproduce all results, including the additional analyses of this revision, are openly available at \url{https://github.com/OWNER/log-skew-normal-mad}\todo{replace OWNER by the GitHub account}. The sector-ETF prices are publicly available from standard financial data providers.}}
+
+
+\acknowledgments{During the preparation of this study, the authors used Claude (Opus 5.5, Anthropic) to assist with deriving and
+checking formulas, writing and running the simulation and analysis code, producing
+the tables and figures, and drafting and editing the manuscript text. The authors
+directed the research, reviewed and edited all output, and take full responsibility for the content of this publication.}
+
+
+
+\conflictsofinterest{The authors declare no conflicts of interest.}
+
+\abbreviations{Abbreviations}{
+The following abbreviations are used in this manuscript:\\
+
+\noindent
+\begin{tabular}{@{}ll}
+ETF & Exchange-traded fund\\
+LSN & Log-skew-normal\\
+MAD & Mean absolute deviation\\
+ML & Maximum likelihood\\
+Q-MAD & Quartile mean absolute deviation (estimator)\\
+SD & Standard deviation\\
+SN & Skew-normal\\
+WQ-MAD & Winsorized quartile-MAD (estimator)
+\end{tabular}
+}
+
+%=================================================================
+\appendixtitles{yes}
+\appendixstart
+\appendix
+
+\section{Additional Quartile-MAD Results}\label{app:funds}
+
+\begin{table}[H]
+\caption{As Table~\ref{tab:qmad}, with the calendar years 2008 and 2020 removed.\label{tab:qmadexcl}}
+\centering
+\small
+\input{tables/tab_qmad_excl.tex}
+\end{table}
+
+\begin{table}[H]
+\caption{Quartile-MAD (Q-MAD) and winsorized quartile-MAD (WQ-MAD, $k=1.5$) fits with $95\%$ bootstrap percentile intervals for the shape ($B=500$, resampling returns \ZRev{independently}), fitted $\omega$, and the ratio of the fitted to the sample MAD of gross returns about the mean for the Q-MAD, WQ-MAD and ML fits. Shapes are bounded by $|\alpha|\le50$.\label{tab:qmadboot}}
+\begin{adjustwidth}{-\extralength}{0cm}
+\centering
+\scriptsize
+\input{tables/tab_qmadboot.tex}
+\end{adjustwidth}
+\end{table}
+
+\begin{table}[H]
+\caption{\ZRev{Shape estimates on the bounded scale $\delta=\alpha/\sqrt{1+\alpha^2}$, with $95\%$ percentile intervals from the independent (i.i.d.) and the moving-block bootstrap (blocks of $12$ weeks, $7$ months and $5$ quarters; $B=500$ each), and the block-bootstrap share of negative estimates ($P_-$). $\delta=-1$ is the reflected half-normal limit; $-1.00$ in an interval means the bootstrap bound $|\alpha|=50$ ($\delta=-0.9998$).}\label{tab:qmadblock}}
+\begin{adjustwidth}{-\extralength}{0cm}
+\centering
+\scriptsize
+\ZRev{\input{tables/tab_qmadblock.tex}}
+\end{adjustwidth}
+\end{table}
+
+\section{Numerical Verification}\label{app:verify}
+
+All formulas were verified in Python with SciPy (\texttt{code/verify\_formulas.py}). The moments~\eqref{eq:moments} and the MAD~\eqref{eq:mad} were compared with adaptive quadrature over the $162$ parameter combinations listed in Section~\ref{sec:mad}; the largest relative errors were $1.9\cdot10^{-15}$ and $1.4\cdot10^{-13}$. Corollary~\ref{cor:ln} agrees with the direct log-normal formula to $6\cdot10^{-15}$. For $(\xi,\omega,\alpha)=(0.01,0.12,-3)$, a Monte Carlo sample of $4\times10^6$ draws gives MAD $0.056725$ and SD $0.070810$, against the closed-form values $0.056715$ and $0.070796$. At $\omega=10^{-4}$ the ratio $r$ agrees with the skew-normal ratio to within $10^{-5}$ for $\alpha\in\{-5,-1,0.5,3\}$, as Proposition~\ref{prop:limit} predicts.
+
+\subsection{\XRev{Precision over a Broad Parameter Grid}}\label{app:precision}
+
+\XRev{To assess numerical stability for large volatility and extreme shapes, we compared the double-precision implementations with $30$-digit arithmetic (\texttt{mpmath} \citep{mpmath}) on a grid of $121$ combinations,
+\[
+\omega\in\{10^{-4},10^{-3},0.01,0.1,0.5,1,2,3,5,7,10\},\qquad \alpha\in\{0,\pm0.5,\pm2,\pm10,\pm100,\pm1000\}
+\]
+(script \texttt{rev\_precision.py}). The reference MAD is computed by $30$-digit adaptive quadrature of $\E|X-\mu|$ over the skew-normal density, split at $c^*$, $0$, $\omega$ and $\pm5/|\alpha|$, without using Theorem~\ref{thm:mad}; the mean and SD use the closed-form moments in $30$-digit arithmetic. We evaluate two double-precision implementations of~\eqref{eq:mad}: with $\Phi_2$ from SciPy's bivariate normal distribution function \citep{genz2004}, and with the Owen-$T$ form of Remark~\ref{rem:owen}. Table~\ref{tab:precision} reports the largest relative errors by range of $\omega$.}
+
+\XRev{Three conclusions emerge. (i) For $0.01\le\omega\le3$, the range relevant for asset returns, both double-precision implementations agree with the $30$-digit references to a relative error of at most $1.4\cdot10^{-13}$ for the MAD and $3.6\cdot10^{-12}$ for the SD, at every shape. (ii) For very small volatility, the variance $\E X^2-\mu^2$ suffers from cancellation, with relative error of order $\varepsilon/\omega^2$ ($3\cdot10^{-8}$ at $\omega=10^{-4}$), and the MAD from milder cancellation of order $\varepsilon/\omega$ ($1.5\cdot10^{-11}$), where $\varepsilon\approx2.2\cdot10^{-16}$ is the machine precision. (iii) For large volatility combined with negative shapes ($\omega\ge5$, $\alpha\le-2$), the accuracy deteriorates: the largest relative error is $5\cdot10^{-10}$ at $\omega=5$, $7\cdot10^{-5}$ at $\omega=7$ and above $100\%$ at $\omega=10$. The cause is identified: $\Phi_2(\omega-c^*,\delta\omega;\delta)$ is then a tiny probability, computed in double precision with an absolute (not relative) error of about $10^{-16}$, and it is multiplied by $e^{\omega^2/2}$, which is $2.7\cdot10^5$ at $\omega=5$ and $5\cdot10^{21}$ at $\omega=10$. For $\alpha\ge-0.5$ the errors remain below $10^{-11}$ even at $\omega=10$. The formula itself is exact: evaluated in $30$-digit arithmetic, it agrees with the quadrature reference to $10^{-27}$ or better, except at $\omega=10$ and $\alpha=-100$, where even $30$ digits lose about $17$ digits to cancellation ($1.8\cdot10^{-13}$). This is why the check of the band edge for $\omega\ge8$ in Section~\ref{sec:ratio} uses $40$-digit arithmetic. In practice, double precision suffices for $\omega\le3$, and multiple precision is needed for $\omega\ge5$ with negative shapes.}
+
+\begin{table}[H]
+\caption{\XRev{Largest relative error of double-precision evaluations against $30$-digit references, by range of $\omega$, over $\alpha\in\{0,\pm0.5,\pm2,\pm10,\pm100,\pm1000\}$. MAD (SciPy): \eqref{eq:mad} with SciPy's bivariate normal; MAD (Owen $T$): \eqref{eq:mad} with Remark~\ref{rem:owen}; $\SD$: closed-form moments; $r$: Owen-$T$ MAD over SD; Theorem~\ref{thm:mad} in $30$ digits: the formula itself evaluated in $30$-digit arithmetic, against $30$-digit quadrature.}\label{tab:precision}}
+\centering
+\footnotesize
+\XRev{\input{tables/tab_precision.tex}}
+\end{table}
+
+\subsection{\YRev{Software and Reproducibility}}\label{app:software}
+
+\YRev{All computations were run with Python $3.13$, NumPy $2.5.3$, SciPy $1.18.1$, pandas $3.0.5$ and mpmath $1.4.1$ (the original computations used SciPy $\ge1.11$). One-dimensional quadrature uses \texttt{scipy.integrate.quad} with relative tolerance $10^{-12}$ (absolute tolerance $0$ or $10^{-14}$) and up to $200$ subintervals; the $30$- and $40$-digit checks use \texttt{mpmath.quad}. The bivariate normal distribution function is evaluated either by SciPy's implementation of Genz's algorithm \citep{genz2004} or by the Owen-$T$ form of Remark~\ref{rem:owen}, with Owen's $T$ from \texttt{scipy.special.owens\_t} \citep{patefield2000}. Optimization settings are given in Sections~\ref{sec:algo} and~\ref{sec:mvmodel}. Every random computation uses a fixed seed set in the corresponding script. The repository lists, for every table and figure, the script that produces it, and contains the cached intermediate results, so that all tables can be rebuilt without rerunning the simulations.}
+
+%=================================================================
+\begin{adjustwidth}{-\extralength}{0cm}
+
+\reftitle{References}
+\bibliography{references}
+
+\PublishersNote{}
+\end{adjustwidth}
+\end{document}
