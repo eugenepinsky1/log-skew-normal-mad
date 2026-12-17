@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+message: "If you use this code or data, please cite the papers below."
+title: "Log-skew-normal returns: mean absolute deviation, portfolios and robust estimation (code and data)"
+authors:
+  - family-names: Kundu
+    given-names: Triparna
+    orcid: "https://orcid.org/0009-0005-9517-3020"
+  - family-names: Pinsky
+    given-names: Eugene
+license: MIT
+references:
+  - type: article
+    title: "Log-Skew-Normal Returns and Downside Risk: Closed-Form Expected Shortfall and Backtests for Sector ETFs"
+    authors:
+      - family-names: Kundu
+        given-names: Triparna
+      - family-names: Pinsky
+        given-names: Eugene
+    journal: "Risks"
+    status: in-preparation
+  - type: article
+    title: "Mean Absolute Deviation of the Log-Skew-Normal Distribution: Portfolios and Robust Estimation"
+    authors:
+      - family-names: Kundu
+        given-names: Triparna
+      - family-names: Pinsky
+        given-names: Eugene
+    journal: "Mathematics"
+    status: in-preparation
