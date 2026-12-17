@@ -1,0 +1,103 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{xcolor,amsmath,amssymb,enumitem,hyperref,parskip}
+\definecolor{RevisionMagenta}{RGB}{255,0,255}
+\definecolor{RevisionBlue}{RGB}{0,0,139}
+\definecolor{RevisionGreen}{RGB}{0,100,0}
+\definecolor{RevisionYellow}{RGB}{184,134,11}
+\newcommand{\comment}[2]{\par\medskip\noindent\textbf{#1}\par\noindent\begin{minipage}{\linewidth}\itshape #2\end{minipage}\par\smallskip}
+\newcommand{\resp}{\noindent\textbf{Response.} }
+\newcommand{\MAD}{\operatorname{MAD}}
+\newcommand{\SD}{\operatorname{SD}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Var}{\operatorname{Var}}
+\title{Response to Reviewer 1\\[4pt]\large Manuscript mathematics-4784760\\[2pt]\normalsize \emph{Mean Absolute Deviation of the Log-Skew-Normal Distribution: Portfolios and Robust Estimation}}
+\author{Triparna Kundu and Eugene Pinsky}
+\date{December 2026}
+\begin{document}
+\maketitle
+
+We thank Reviewer~1 for the careful reading of our manuscript and for the constructive comments, which have improved the paper considerably. We have revised the manuscript substantially. Below we first summarize the main changes made in response to all reports and then answer each of your comments point by point; the comments are reproduced in italics.
+
+All changes in the revised manuscript are highlighted in colour: {\color{RevisionYellow}\textbf{dark yellow}} for the Editor, {\color{RevisionMagenta}\textbf{magenta}} for Reviewer~1, {\color{RevisionBlue}\textbf{blue}} for Reviewer~2 and {\color{RevisionGreen}\textbf{green}} for Reviewer~3. Changes made in response to your comments are in magenta. Where several reviewers raised the same point, the change is highlighted in the colour of one of them, as indicated in the responses below. Section, table and equation numbers refer to the revised manuscript.
+
+\section*{Summary of the main changes}
+\begin{enumerate}[leftmargin=*]
+\item \textbf{Title, abstract, notation and references (Editor).} The title has been shortened. The abstract contains no formulas and defines all abbreviations. Probability is written $\mathbb P$ throughout, and long formulas have been moved out of the running text into displays. References to unpublished work have been removed. Of the five self-citations queried in the pre-check, four remain, all published; the one other self-citation is the quartile-MAD paper that appeared in \emph{Mathematics} on 14 December 2026. The paper is now self-contained: the skew-normal results that we previously cited from an unpublished companion paper are derived in the new Corollary~2.
+\item \textbf{Proposition~3 (Reviewers 2 and 3).} The strong-convexity assumption has been replaced by a quadratic-growth condition. A new Lemma~3 proves that this condition holds on the whole feasible set, with an explicit constant, whenever the covariance matrix is positive definite. A new Corollary~4 localizes the Lipschitz constant and gives a first-order, model-free bound.
+\item \textbf{Constants of Proposition~3 (Reviewer~3).} The new Section~7.4 and Table~13 report the variation of $r(w)=\MAD(w)/\SD(w)$ over the feasible portfolios, together with estimates of $L$ and $\mu$, and compare the resulting bounds with the observed gaps.
+\item \textbf{Monte Carlo precision (Reviewers 1 and 3).} The portfolio comparison is now replicated $20$ times (Table~11), a convergence study in the number of scenarios has been added (Section~7.3, Table~12), and all computational details are reported (Section~7.2).
+\item \textbf{Calibration of the multivariate model (Reviewers 1, 2 and 3).} The calibration is described as a four-step algorithm. We quantify the effect of the shrinkage on the margins, and repeat the comparison under four alternative calibrations (Table~10).
+\item \textbf{Out-of-sample evaluation (Reviewers 1, 2 and 3).} A rolling out-of-sample comparison has been added (Section~7.5, Table~14), and the in-sample nature of the historical comparison is stated explicitly.
+\item \textbf{Identification and boundary estimates (Reviewers 2 and 3).} Identification has been examined over a much broader grid (Table~5). We show that the shape is weakly identified in $\alpha$ for strong skewness, for a structural reason, but well identified in the bounded parameter $\delta=\alpha/\sqrt{1+\alpha^2}$. We report boundary frequencies, the sensitivity to the bound and intervals for $\delta$ (Section~6.3, Tables~9 and~A3).
+\item \textbf{Serial dependence (Reviewers 2 and 3).} All bootstrap intervals have been recomputed with a moving-block bootstrap (Section~6.4, Table~A3).
+\item \textbf{Robustness (Reviewers 2 and 3).} We now describe the robustness of Q-MAD as directional (bounded influence for large losses only), motivate $k=1.5$ and report a sensitivity analysis in $k$ (Table~7).
+\item \textbf{Novelty (Reviewers 1 and 2).} A new Section~1.2 and Table~1 separate the results that were known from those that are new, including the relation to the published quartile-MAD papers.
+\item \textbf{Numerical precision and reproducibility (Reviewers 1, 2 and 3).} Appendix~B now compares the double-precision formulas with $30$-digit arithmetic over a broad grid (Table~A4) and lists all software versions, tolerances and seeds. All new code is in the public repository.
+\end{enumerate}
+
+\section*{Point-by-point responses}
+
+\comment{Comment 1.}{The authors should explain more explicitly how the derived closed-form MAD expressions advance existing results on log-normal, skew-normal, and log-skew-normal distributions.}
+\resp Thank you; we agree that this needed to be explicit. The new Section~1.2 (\emph{Relation to Earlier Results}) and Table~1 compare, for the normal, log-normal, skew-normal and log-skew-normal families, which results were available and which are new. In brief:
+\begin{itemize}
+\item The log-normal MAD about the mean is classical, and for the skew-normal the MAD follows from a truncated first moment (now Corollary~2, derived in the paper).
+\item For the log-skew-normal, the MAD about the mean (Theorem~1) and about an arbitrary point (Theorem~2) have, to our knowledge, not appeared before. They do not follow from the skew-normal case: the exponential map does not commute with absolute deviations, and the MAD of $X=e^Y$ requires the exponentially tilted partial moment of Lemma~1 rather than the first partial moment of $Y$.
+\item As a consequence, $\MAD/\SD$ depends on the volatility for the log-skew-normal, whereas it depends on the shape alone for the normal and skew-normal. The first-order term, the distribution-free bound and the limit of the band edges (Propositions~1 and~2) are new.
+\item The portfolio results (Proposition~3, Lemma~3, Corollary~4) are new and apply to any return distribution with finite variance.
+\end{itemize}
+
+\comment{Comment 2.}{The novelty of the Q-MAD and WQ-MAD estimators should be distinguished from previously published quartile-MAD procedures, particularly those developed for skew-normal and other asymmetric distributions.}
+\resp The published quartile-MAD procedures are those of Pinsky and Kundu (2026, \emph{Mathematics} 14, 3656), for the Pareto and extreme-value families, and Pinsky (2026, \emph{Mathematics} 14, 4623), for the skew-normal, which was published two days ago and is now cited in its final form. Section~1.2 (last paragraph) explains how the present estimator differs from the latter:
+\begin{enumerate}[label=(\roman*)]
+\item It is fitted to \emph{gross} returns, on the scale on which MAD-based portfolio risk is measured, rather than to log-returns. The estimating equations therefore require the new closed forms of Theorem~2, and the location has to be eliminated through the median instead of by translation.
+\item Because the volatility affects both the spread and the skewness of gross returns, identification had to be established afresh. We find that the shape is identified much better in the bounded parametrization $\delta$ (new Section~5.2 and Table~5).
+\item The influence functions, the asymptotic covariance and the efficiencies are derived for this family, and the robustness is directional (Section~5.3).
+\item The method is applied to ETF returns, with block-bootstrap intervals and boundary diagnostics.
+\end{enumerate}
+We also mention other quantile-based and robust alternatives to likelihood for skew-normal models (L-moments; penalized likelihood) in Section~1.1.
+
+\comment{Comment 3.}{The numerical stability of the calculations for large values of (omega) and extreme values of (alpha) should be discussed more fully, particularly because the authors report loss of double-precision accuracy.}
+\resp We added a systematic precision study (new Appendix~B.1 and Table~A4). The double-precision implementations of Theorem~1 were compared with $30$-digit references on $121$ combinations, $\omega$ from $10^{-4}$ to $10$ and $\alpha\in\{0,\pm0.5,\pm2,\pm10,\pm100,\pm1000\}$. The references are computed by $30$-digit quadrature that does not use Theorem~1. The findings are as follows.
+\begin{itemize}
+\item For $0.01\le\omega\le3$, the range relevant for asset returns, both double-precision implementations agree with the $30$-digit references to a relative error of at most $1.4\cdot10^{-13}$ for the MAD and $3.6\cdot10^{-12}$ for the SD, at every shape.
+\item For very small volatility, the variance $\E X^2-\mu^2$ suffers from cancellation, with relative error of order $\varepsilon/\omega^2$ ($3\cdot10^{-8}$ at $\omega=10^{-4}$); the MAD remains accurate to $1.5\cdot10^{-11}$ there.
+\item The loss of double-precision accuracy mentioned in the first version occurs only for large volatility combined with negative shapes ($\alpha\le-2$). The error is $5\cdot10^{-10}$ at $\omega=5$, $7\cdot10^{-5}$ at $\omega=7$, and above $100\%$ at $\omega=10$. We identified the cause: $\Phi_2(\omega-c^*,\delta\omega;\delta)$ is then a tiny probability, computed with an absolute error of about $10^{-16}$, and it is multiplied by $e^{\omega^2/2}$ ($5\cdot10^{21}$ at $\omega=10$). For $\alpha\ge-0.5$ the errors stay below $10^{-11}$ even at $\omega=10$. The formula itself is exact: evaluated in $30$-digit arithmetic it agrees with the quadrature reference to $10^{-27}$. The one exception is $\omega=10$, $\alpha=-100$, where even $30$ digits give only $1.8\cdot10^{-13}$; this is why the check of the band edge uses $40$ digits.
+\end{itemize}
+For all applications in the paper ($\omega\le0.6$), the double-precision formulas are therefore accurate to about $10^{-11}$ or better.
+
+\comment{Comment 4.}{A sensitivity analysis using different numerical precision levels and a broader parameter grid would increase confidence in the results.}
+\resp We added both (Appendix~B.1 and Table~A4). (a) \emph{Precision levels.} We compare double precision, two different double-precision implementations of $\Phi_2$ (SciPy's Genz algorithm and the Owen-$T$ form), and $30$-digit arithmetic; the earlier $40$-digit check of the band edge is retained. (b) \emph{Broader grid.} The grid now extends to $\omega=10$ and $|\alpha|=1000$, compared with $\omega\le1.5$ and $|\alpha|\le20$ before. We also extended the identification grid (Table~5) to $|\alpha|$ up to $1000$ and $\omega$ up to $3$, and the skew-normal band (Corollary~2) is computed on $801$ shapes with $|\alpha|\le1000$. Our response to Comment~3 summarizes the results.
+
+\comment{Comment 5.}{The authors should quantify how this shrinkage affects the fitted marginal distributions and the resulting covariance matrix.}
+\resp We now quantify the effect of the shrinkage in Section~7.1 (paragraph \emph{Effect of the shrinkage on the margins}). Shrinking the shapes with $\xi_i,\omega_i$ held fixed does change the margins. At the monthly and quarterly horizons ($s=0.941$), $|\alpha_i|$ falls by $13$--$40\%$ and the skewness of log-returns by $25$--$34\%$. The log-likelihood of each margin falls by $0.8$--$4.2$ units. Because $\Var Z_i$ increases as $|\delta_i|$ decreases, the SD and MAD of gross returns rise by $4$--$7\%$ (monthly) and $6$--$10\%$ (quarterly). At the annual horizon ($s=0.760$, $27$ observations) the changes are large: the skewness falls by $72$--$81\%$. We now report this openly. We also show that refitting $\xi_i,\omega_i$ given the shrunk shape (calibration~(i)) removes most of the distortion: the monthly and quarterly SD changes by less than $2\%$ and the mean by at most $23$ basis points, at a cost of at most $1.5$ log-likelihood units per fund. By construction, the correlation matrix of log-returns is reproduced exactly. The implied correlations of gross returns differ from the sample values by at most $0.011$ (monthly), $0.036$ (quarterly) and $0.066$ (annual).
+
+\comment{Comment 6.}{Include convergence or stability tests using different numbers of optimization scenarios.}
+\resp We added a convergence study (new Section~7.3 and Table~12). For the quarterly model, at the observed and at four times the observed volatility, we computed the minimum-MAD portfolio with $S\in\{2500,5000,\dots,320\,000\}$ scenarios, $10$ replications each. These were compared with a reference portfolio computed from $2\times10^6$ scenarios, and all portfolios were evaluated on a common independent sample of $2\times10^6$ scenarios. At the observed volatility, the distance from the reference portfolio falls from $3.6\%$ at $S=2500$ to $0.5\%$ at $S=40\,000$ and $0.2\%$ at $S=320\,000$. The excess MAD over the reference falls from $0.07\%$ to $0.002\%$ and $0.0003\%$. With the $40\,000$ scenarios used in the paper, the MAD gap is accurate to about $0.002$ percentage points at the observed volatility (reference value $0.005\%$) and $0.006$ percentage points at four times the volatility (reference $0.140\%$). To make this study feasible, we now solve the Konno--Yamazaki program through its dual, which is about $80$ times faster and gives identical weights (Section~7.2).
+
+\comment{Comment 7.}{Include an out-of-sample evaluation to examine whether the reported similarity between the two portfolio strategies persists beyond the estimation period.}
+\resp We added a rolling out-of-sample evaluation (new Section~7.5 and Table~14). Both portfolios are re-estimated at each rebalancing date from a trailing window and held over the next period. The designs are weekly (window of $260$ weeks), monthly ($60$ and $120$ months) and quarterly ($40$ quarters). They use both sample estimates and the fitted log-skew-normal model, and the evaluation is repeated without 2008 and 2020. Neither criterion is better out of sample. With sample estimates, the out-of-sample MAD gap lies between $-1.8\%$ and $+1.2\%$ and the SD gap between $-0.2\%$ and $+3.1\%$. All $95\%$ block-bootstrap intervals contain zero, in all designs and also without 2008 and 2020. The minimum-MAD strategy does not even achieve a lower realized MAD in four of the eight designs, which is consistent with the larger estimation risk of the MAD model in small samples (Simaan, 1997). With the fitted log-skew-normal model, the two strategies are almost identical out of sample: the gaps are within $\pm0.17\%$, the turnover between them is $1.2$--$1.3\%$ and the correlation of their returns is $0.9999$. The similarity of the two criteria therefore persists beyond the estimation period, and the larger in-sample differences do not carry over out of sample.
+
+\comment{Comment 8.}{Provide sufficient details about the optimization algorithm, stopping criteria, initial values, and convergence tolerances used in Q-MAD and WQ-MAD estimation.}
+\resp We added these details in Section~5.3 (\emph{Numerical details}). The estimator minimizes the sum of squared log-residuals by the trust-region reflective algorithm for bound-constrained least squares (Branch, Coleman and Li, 1999), as implemented in \texttt{scipy.optimize.least\_squares}. The parameters are $(\log\omega,\vartheta)$ with $\vartheta=\arctan\alpha$, so $\omega>0$ holds automatically and the shape bound is a box constraint. Tolerances are \texttt{xtol}$\,=\,$\texttt{ftol}$\,=\,$\texttt{gtol}$\,=10^{-12}$, with at most $2000$ function evaluations. Four starting values are used, $\alpha_0\in\{-3,-1,1,3\}$, each with $\omega_0$ equal to the sample SD of log-returns, and the best solution is kept. The skew-normal quartiles are interpolated from a $4001$-point table (Brent's method, tolerance $10^{-14}$; interpolation error $<10^{-9}$). We also report convergence diagnostics: for all $60$ fits to ETF data, every start terminated on a tolerance criterion after at most $122$ evaluations, and at least two of the four starts reached the same optimum.
+
+\comment{Comment 9.}{The novelty of the proposed estimation procedures and theoretical extensions needs to be established more clearly relative to the authors' previous and related work.}
+\resp Please see our responses to Comments~1 and~2. The new Section~1.2 and Table~1 state, for each result, whether it was known, follows from known techniques, or is new. They also explain the relation to the authors' published work on quartile-MAD estimation (Pinsky and Kundu 2026; Pinsky 2026). The unpublished companion papers have been removed at the Editor's request. The paper is now self-contained: everything it previously took from them (the skew-normal MAD and its band, and the $1\%$ portfolio bound for skew-normal returns) is now derived in Corollaries~2 and~4.
+
+\comment{Comment 10.}{The empirical investigation is based primarily on in-sample data, without a convincing out-of-sample assessment.}
+\resp We agree. The paper now contains a rolling out-of-sample evaluation of the portfolio comparison (Section~7.5, Table~14; see our response to Comment~7). For the estimators, the moving-block bootstrap (Section~6.4) and the comparison with 2008 and 2020 removed address stability over time. The in-sample nature of the historical comparison is now stated explicitly in Section~7.5.
+
+\comment{Comment 11.}{The portfolio optimization results depend on simulated scenarios, but the reported very small risk gaps are not accompanied by sufficient uncertainty and convergence analysis.}
+\resp We added three analyses.
+\begin{enumerate}[label=(\alph*)]
+\item Table~11 now reports the mean and standard deviation over $20$ independent replications, each with new optimization and evaluation samples. The SD gap is now computed from the exact covariance matrix, which removes the evaluation noise. At the observed volatilities, the mean MAD gap is between $-0.005\%$ and $+0.001\%$ (standard deviation $0.003$--$0.005\%$ across replications), so it is indistinguishable from zero. The exact SD gap is $0.003$--$0.010\%$, with a maximum of $0.024\%$ over all replications. At four times the quarterly volatility, the gaps are $0.15\%$ and $0.11\%$ and remain below $0.2\%$ in every replication.
+\item The convergence study in the number of scenarios (Table~12; see our response to Comment~6).
+\item All computational details are given in Section~7.2: random-number generator and seeds, scenario generation, solvers and tolerances, and common random numbers.
+\end{enumerate}
+
+
+
+\bigskip
+We thank Reviewer~1 again for the comments, which have helped us to improve the paper.
+
+\end{document}
