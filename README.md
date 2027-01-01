@@ -4,7 +4,7 @@ Code and data for two companion papers by **Triparna Kundu and Eugene Pinsky** (
 
 | | Paper | Journal |
 |---|---|---|
-| **A** | *Log-Skew-Normal Returns and Downside Risk: Closed-Form Expected Shortfall and Backtests for Sector ETFs* | *Risks* (in preparation) |
+| **A** | *Log-Skew-Normal Returns and Downside Risk: Closed-Form Expected Shortfall and Backtests for Sector ETFs* | *Risks* (in preparation); updated code and data: [log-skew-normal-downside-risk](https://github.com/eugenepinsky1/log-skew-normal-downside-risk) |
 | **B** | *Mean Absolute Deviation of the Log-Skew-Normal Distribution: Portfolios and Robust Estimation* | *Mathematics* (under revision, manuscript 4784760) |
 
 Both papers model asset prices as log-skew-normal (log-returns are skew-normal) and use the same data.
@@ -29,7 +29,7 @@ The revision adds the analyses requested by the reviewers. Run from inside `code
 | `rev_run_portfolio_checks.py ../results` | replications, convergence in the number of scenarios, r(w) diagnostics, calibration sensitivity | `tab_portfolio`, `tab_conv`, `tab_rw`, `tab_calib` |
 | `make_rev_tables.py ../results ../tables` | writes all tables added or changed in the revision | |
 
-`manuscript/` contains the LaTeX source of the revised paper B and the response to the reviewers.
+`manuscript/` contains the LaTeX source of the revised paper B.
 
 ## Contents
 
@@ -83,6 +83,9 @@ The scripts marked with a time are slow. `[B]` is the number of bootstrap replic
 | `figs.py` | skewness and band figures |
 
 ### Paper A (*Risks*): downside risk
+
+The current version of paper A, with the ETF sample extended to 31 December 2026, has its own repository:
+<https://github.com/eugenepinsky1/log-skew-normal-downside-risk>. The scripts below reproduce the earlier 1998-2025 version.
 
 | Script | Purpose | Output in paper A |
 |---|---|---|
